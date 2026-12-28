@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "384060426849",
+    "project_id": "big-jo-a2251",
+    "storage_bucket": "big-jo-a2251.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:384060426849:android:298d072755629b69f8b820",
+        "android_client_info": {
+          "package_name": "com.bigjo.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "384060426849-eoeabr5v4es16lp365k0sh3psvq39695.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCixTEjHCzH_uC9pD0UFXO0mcZyjXACzRo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "384060426849-eoeabr5v4es16lp365k0sh3psvq39695.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
