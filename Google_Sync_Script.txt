@@ -1,0 +1,169 @@
+/**
+ * BIG JO — سكريبت المزامنة السحابية مع حسابك في جوجل (Google Drive + Gmail)
+ * --------------------------------------------------------------------------
+ * 1. افتح https://script.google.com بنفس حساب الجيميل بتاعك.
+ * 2. اضغط "مشروع جديد" (New Project) وامسح الكود الموجود والصق هذا الكود بالكامل.
+ * 3. غيّر كود الحماية السري (SECRET_PIN) في السطر التالي لأي رقم أو كلمة سر تختارها.
+ * 4. اضغط Deploy -> New deployment -> Select type: Web app
+ *    - Execute as: Me (حسابك)
+ *    - Who has access: Anyone (السكريبت محمي بكود الحماية السري الخاص بك)
+ * 5. انسخ رابط الـ Web App وحطه جوه تطبيق BIG JO في قسم "مزامنة جوجل" مع نفس الكود السري.
+ */
+
+const SECRET_PIN = "2026"; // <--- غيّر الكود ده لأي كلمة سر شخصية خاصة بك
+const FOLDER_NAME = "BIG_JO_Cloud_Data";
+const STATE_FILE = "big_jo_state.json";
+const PHOTOS_FILE = "big_jo_photos.json";
+
+function getOrCreateFolder_() {
+  const it = DriveApp.getFoldersByName(FOLDER_NAME);
+  if (it.hasNext()) return it.next();
+  return DriveApp.createFolder(FOLDER_NAME);
+}
+
+function writeJsonFile_(folder, fileName, obj) {
+  const content = JSON.stringify(obj);
+  const it = folder.getFilesByName(fileName);
+  if (it.hasNext()) {
+    const file = it.next();
+    file.setContent(content);
+    return file;
+  }
+  return folder.createFile(fileName, content, MimeType.PLAIN_TEXT);
+}
+
+function readJsonFile_(folder, fileName) {
+  const it = folder.getFilesByName(fileName);
+  if (!it.hasNext()) return null;
+  const txt = it.next().getBlob().getDataAsString("UTF-8");
+  return JSON.parse(txt);
+}
+
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  return jsonResponse_({
+    ok: true,
+    app: "BIG JO Google Sync",
+    message: "الرابط يعمل بنجاح — الصقه داخل تطبيق BIG JO"
+  });
+}
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+    const body = JSON.parse(raw);
+
+    if (String(body.pin || "") !== String(SECRET_PIN)) {
+      return jsonResponse_({ ok: false, error: "كود الحماية السري غير صحيح" });
+    }
+
+    const action = body.action || "ping";
+    const folder = getOrCreateFolder_();
+    const userEmail = Session.getEffectiveUser().getEmail();
+
+    if (action === "ping") {
+      const existing = readJsonFile_(folder, STATE_FILE);
+      return jsonResponse_({
+        ok: true,
+        email: userEmail,
+        hasCloudData: !!existing,
+        updatedAt: existing ? (existing.updatedAt || null) : null
+      });
+    }
+
+    if (action === "save") {
+      if (!body.state) return jsonResponse_({ ok: false, error: "لا توجد بيانات للحفظ" });
+      const nowIso = new Date().toISOString();
+      const stateToSave = body.state;
+      stateToSave.updatedAt = nowIso;
+      writeJsonFile_(folder, STATE_FILE, stateToSave);
+
+      if (body.photos && typeof body.photos === "object") {
+        writeJsonFile_(folder, PHOTOS_FILE, body.photos);
+      }
+
+      return jsonResponse_({
+        ok: true,
+        email: userEmail,
+        savedAt: nowIso
+      });
+    }
+
+    if (action === "load") {
+      const savedState = readJsonFile_(folder, STATE_FILE);
+      const savedPhotos = readJsonFile_(folder, PHOTOS_FILE) || {};
+      if (!savedState) {
+        return jsonResponse_({ ok: false, error: "لا توجد نسخة محفوظة على جوجل بعد" });
+      }
+      return jsonResponse_({
+        ok: true,
+        email: userEmail,
+        state: savedState,
+        photos: savedPhotos
+      });
+    }
+
+    if (action === "email_backup") {
+      const nowIso = new Date().toISOString();
+      const stateObj = body.state || readJsonFile_(folder, STATE_FILE);
+      const photosObj = body.photos || readJsonFile_(folder, PHOTOS_FILE) || {};
+      if (!stateObj) return jsonResponse_({ ok: false, error: "لا توجد بيانات لإرسالها" });
+
+      stateObj.updatedAt = nowIso;
+      writeJsonFile_(folder, STATE_FILE, stateObj);
+      if (body.photos) writeJsonFile_(folder, PHOTOS_FILE, photosObj);
+
+      const daysLogged = Object.keys(stateObj.logs || {}).length;
+      const inbodyCount = (stateObj.inbody || []).length;
+      const suppsCount = (stateObj.supplements || []).length;
+      const latestIb = inbodyCount ? stateObj.inbody[inbodyCount - 1] : null;
+
+      const summaryLines = [
+        "مرحباً، هذه نسخة احتياطية كاملة من تطبيق BIG JO:",
+        "",
+        "• تاريخ النسخة: " + nowIso.slice(0, 10),
+        "• عدد الأيام المسجلة في التقارير: " + daysLogged + " يوم",
+        "• عدد المكملات في القائمة: " + suppsCount,
+        "• عدد قياسات الإنبودي المحفوظة: " + inbodyCount
+      ];
+      if (latestIb) {
+        summaryLines.push("• آخر قياس إنبودي (" + latestIb.date + "): الوزن " + latestIb.weight + " كجم | العضلات " + latestIb.muscle + " كجم | الدهون " + latestIb.fatPct + "%");
+      }
+      summaryLines.push("", "الملف المرفق يحتوي على كامل بياناتك ويمكن استيراده في أي وقت من زر (مزامنة جوجل) داخل التطبيق.");
+
+      const fullBackup = {
+        app: "BIG JO",
+        exportedAt: nowIso,
+        state: stateObj,
+        photos: photosObj
+      };
+      const blob = Utilities.newBlob(
+        JSON.stringify(fullBackup, null, 2),
+        "application/json",
+        "BIG_JO_Backup_" + nowIso.slice(0, 10) + ".json"
+      );
+
+      MailApp.sendEmail({
+        to: userEmail,
+        subject: "نسخة احتياطية — تطبيق BIG JO (" + nowIso.slice(0, 10) + ")",
+        body: summaryLines.join("\n"),
+        attachments: [blob]
+      });
+
+      return jsonResponse_({
+        ok: true,
+        email: userEmail,
+        savedAt: nowIso
+      });
+    }
+
+    return jsonResponse_({ ok: false, error: "عملية غير معروفة" });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: String(err) });
+  }
+}
