@@ -1,0 +1,1 @@
+-keepclassmembers class com.bigjo.app.MainActivity$AndroidBridge { *; }

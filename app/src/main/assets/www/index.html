@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>BIG JO — أكل، سوق، تقارير، وإنبودي</title>
+<meta name="description" content="تطبيق BIG JO الشخصي لإدارة الوجبات، البدائل الذكية، قائمة السوق، التقارير الأسبوعية، الإنبودي، والمكملات مع مزامنة جوجل.">
+<meta name="theme-color" content="#0f5257">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BIG JO">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root {
+  --primary: #0f5257;
+  --primary-dark: #0a3a3e;
+  --primary-light: #e6f2f2;
+  --accent: #d4af37;
+  --accent-soft: #fdf8e6;
+  --green: #16a34a;
+  --green-soft: #dcfce7;
+  --red: #dc2626;
+  --red-soft: #fee2e2;
+  --amber: #d97706;
+  --amber-soft: #fef3c7;
+  --bg: #f3f7f7;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --radius: 16px;
+  --shadow: 0 2px 10px rgba(15, 82, 87, 0.07);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+body {
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+}
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: 14px;
+}
+button { cursor: pointer; border: none; background: none; }
+
+/* Header */
+.app-header {
+  position: sticky; top: 0; z-index: 40;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  color: #fff;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 14px;
+  border-bottom: 3px solid var(--accent);
+  box-shadow: 0 4px 14px rgba(10, 58, 62, 0.22);
+}
+.header-row {
+  max-width: 760px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.brand-box { display: flex; align-items: center; gap: 10px; }
+.brand-logo {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: rgba(255,255,255,0.12);
+  border: 2px solid var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 13px; letter-spacing: 0.4px; color: #fff;
+  flex-shrink: 0;
+}
+.brand-title { font-size: 19px; font-weight: 900; letter-spacing: 0.5px; line-height: 1.15; display: flex; align-items: center; gap: 6px; }
+.brand-badge {
+  font-size: 10px; background: var(--accent); color: var(--primary-dark);
+  padding: 2px 6px; border-radius: 999px; font-weight: 800;
+}
+.brand-sub { font-size: 11.5px; color: rgba(255,255,255,0.82); margin-top: 1px; }
+.header-actions { display: flex; align-items: center; gap: 6px; }
+.hdr-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.15);
+  color: #fff; padding: 7px 11px; border-radius: 10px;
+  font-size: 12px; font-weight: 700;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.hdr-btn:active { transform: scale(0.97); }
+.hdr-btn.gold { background: var(--accent); color: var(--primary-dark); border-color: var(--accent); }
+
+.sync-dot {
+  width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0;
+  background: #cbd5e1;
+}
+.sync-dot.synced { background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+.sync-dot.syncing { background: #fbbf24; }
+.sync-dot.error { background: #f87171; }
+
+/* Container */
+.main-wrap { max-width: 760px; margin: 0 auto; padding: 14px 12px 24px; }
+.tab-view { display: none; }
+.tab-view.active { display: block; }
+
+/* Cards */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.card-title {
+  font-size: 15px; font-weight: 800; color: var(--primary-dark);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 10px;
+}
+
+/* Date Nav & Summary */
+.date-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 12px;
+}
+.date-nav-btn {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: var(--primary-light); color: var(--primary-dark);
+  font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center;
+}
+.date-label { text-align: center; flex: 1; }
+.date-label strong { display: block; font-size: 14.5px; color: var(--primary-dark); }
+.date-label span { font-size: 11.5px; color: var(--muted); }
+
+.progress-bar-bg {
+  height: 10px; background: #e2ecec; border-radius: 999px; overflow: hidden; margin: 8px 0 10px;
+}
+.progress-bar-fill {
+  height: 100%; background: linear-gradient(90deg, var(--primary), #16a34a);
+  border-radius: 999px; transition: width 0.25s ease;
+}
+.macro-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+}
+.macro-box {
+  background: #f8fbfb; border: 1px solid var(--border); border-radius: 12px;
+  padding: 7px 4px; text-align: center;
+}
+.macro-box strong { display: block; font-size: 14px; color: var(--primary-dark); }
+.macro-box span { font-size: 10.5px; color: var(--muted); }
+
+/* Slot Cards */
+.slot-card {
+  background: var(--card); border-radius: var(--radius);
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+  margin-bottom: 12px; overflow: hidden;
+}
+.slot-head {
+  background: linear-gradient(90deg, #0c4549, #13646a);
+  color: #fff; padding: 10px 13px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.slot-head-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14.5px; }
+.slot-head-actions { display: flex; align-items: center; gap: 5px; }
+.mini-btn {
+  background: rgba(255,255,255,0.16); color: #fff;
+  padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 700;
+}
+.slot-body { padding: 10px 12px; }
+.section-lbl {
+  font-size: 11.5px; font-weight: 800; color: var(--primary);
+  margin: 6px 0 6px; display: flex; align-items: center; gap: 5px;
+}
+.section-lbl.supp { color: #0f766e; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); }
+
+.item-row {
+  display: flex; align-items: flex-start; gap: 9px;
+  padding: 8px 6px; border-radius: 11px;
+  border-bottom: 1px solid #f1f5f9;
+  transition: background 0.15s;
+}
+.item-row:last-child { border-bottom: none; }
+.item-row.checked { background: #f0fdf4; }
+.item-row.checked .item-name { text-decoration: line-through; color: var(--muted); }
+.chk-box {
+  width: 22px; height: 22px; border-radius: 7px;
+  border: 2px solid #94a3b8; background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2px; transition: all 0.15s;
+}
+.item-row.checked .chk-box {
+  background: var(--green); border-color: var(--green); color: #fff;
+}
+.item-info { flex: 1; min-width: 0; }
+.item-name { font-size: 13.5px; font-weight: 700; color: var(--text); word-break: break-word; }
+.item-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pill {
+  display: inline-block; padding: 2px 7px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 700;
+}
+.pill-teal { background: var(--primary-light); color: var(--primary-dark); }
+.pill-gold { background: var(--accent-soft); color: #926c05; border: 1px solid #f3dc8a; }
+.pill-green { background: var(--green-soft); color: #166534; }
+.pill-amber { background: var(--amber-soft); color: #92400e; }
+.pill-red { background: var(--red-soft); color: #991b1b; }
+
+.swap-btn {
+  background: var(--primary-light); color: var(--primary-dark);
+  padding: 5px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 800;
+  white-space: nowrap; flex-shrink: 0;
+}
+.swap-btn.active-swap { background: var(--accent-soft); color: #855c00; border: 1px solid var(--accent); }
+.del-icon-btn {
+  color: #dc2626; background: #fee2e2; padding: 4px 7px; border-radius: 7px;
+  font-size: 11px; font-weight: 700; flex-shrink: 0;
+}
+
+.carb-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.carb-pill {
+  padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--border); background: #f8fafc; color: var(--muted);
+}
+.carb-pill.active {
+  background: var(--primary); color: #fff; border-color: var(--primary);
+}
+
+/* Segmented controls */
+.seg-group {
+  display: flex; background: #e7eff0; padding: 3px; border-radius: 12px; gap: 3px; margin-bottom: 10px;
+}
+.seg-btn {
+  flex: 1; padding: 8px 6px; border-radius: 9px; font-size: 12.5px; font-weight: 800;
+  color: var(--primary-dark); text-align: center;
+}
+.seg-btn.active { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.08); color: var(--primary); }
+
+/* Primary / Secondary Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 14px; border-radius: 11px; font-weight: 800; font-size: 13px;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-green { background: var(--green); color: #fff; }
+.btn-gold { background: var(--accent); color: var(--primary-dark); }
+.btn-outline { background: #fff; color: var(--primary-dark); border: 1.5px solid var(--border); }
+.btn-danger { background: var(--red-soft); color: var(--red); }
+.btn-block { width: 100%; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-row > .btn { flex: 1; min-width: 120px; }
+
+/* Form fields */
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 12px; font-weight: 800; color: var(--primary-dark); margin-bottom: 4px; }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 9px 11px; border-radius: 10px;
+  border: 1.5px solid var(--border); background: #fff; color: var(--text);
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none; border-color: var(--primary);
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+/* KPI & Tables */
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.kpi-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 12px; box-shadow: var(--shadow);
+}
+.kpi-card .k-lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+.kpi-card .k-val { font-size: 21px; font-weight: 900; color: var(--primary-dark); margin-top: 2px; }
+.kpi-card .k-sub { font-size: 11px; color: var(--green); font-weight: 700; }
+
+.tbl-wrap { overflow-x: auto; }
+table.clean-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.clean-tbl th, table.clean-tbl td {
+  padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right;
+}
+table.clean-tbl th { background: #f1f7f7; color: var(--primary-dark); font-weight: 800; }
+
+/* InBody */
+.inbody-thumb {
+  width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px;
+  border: 1px solid var(--border); margin-top: 8px; cursor: pointer;
+}
+.delta-good { color: var(--green); font-weight: 800; }
+.delta-bad { color: var(--red); font-weight: 800; }
+.delta-flat { color: var(--muted); font-weight: 700; }
+
+/* Bottom Nav */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+  background: #fff; border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 16px rgba(15, 82, 87, 0.08);
+  padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px));
+}
+.bottom-nav-inner {
+  max-width: 760px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
+}
+.nav-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; padding: 5px 2px; border-radius: 11px;
+  color: var(--muted); font-size: 11px; font-weight: 700;
+}
+.nav-btn svg { width: 22px; height: 22px; stroke-width: 2; }
+.nav-btn.active { color: var(--primary); background: var(--primary-light); font-weight: 900; }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(15, 23, 42, 0.58);
+  display: none; align-items: flex-end; justify-content: center;
+  padding: 0;
+}
+.modal-backdrop.open { display: flex; }
+.modal-sheet {
+  background: #fff; width: 100%; max-width: 600px;
+  max-height: 92vh; overflow-y: auto;
+  border-radius: 22px 22px 0 0;
+  padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -8px 30px rgba(0,0,0,0.2);
+}
+@media (min-width: 640px) {
+  .modal-backdrop { align-items: center; padding: 16px; }
+  .modal-sheet { border-radius: 20px; }
+}
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+.modal-head h3 { margin: 0; font-size: 16px; color: var(--primary-dark); }
+.close-x {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: #f1f5f9; color: var(--text); font-size: 18px; font-weight: 800;
+}
+
+/* Toast */
+.toast {
+  position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+  background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 700; z-index: 200;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25); white-space: nowrap; max-width: 92vw;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.toast.show { opacity: 1; }
+
+.switch-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 10px; background: #f8fbfb; border-radius: 11px; border: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+.switch-row span { font-size: 12.5px; font-weight: 700; color: var(--primary-dark); }
+.toggle-input { width: 20px; height: 20px; accent-color: var(--primary); }
+
+.compare-box {
+  background: #f8fbfb; border: 1.5px solid var(--primary-light);
+  border-radius: 12px; padding: 10px; margin: 10px 0;
+}
+.cloud-box {
+  background: #f0f9f9; border: 1.5px solid #bfe3e5;
+  border-radius: 14px; padding: 12px; margin-bottom: 14px;
+}
+.cloud-status-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12px; margin-bottom: 10px; flex-wrap: wrap;
+}
+.divider-lbl {
+  font-size: 12px; font-weight: 800; color: var(--muted);
+  margin: 14px 0 8px; padding-top: 10px; border-top: 1px dashed var(--border);
+}
+.chip-checks { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-chk {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 9px; border-radius: 999px; border: 1px solid var(--border);
+  font-size: 11.5px; font-weight: 700; background: #f8fafc;
+}
+.chip-chk input { margin: 0; accent-color: var(--primary); }
+
+.note-banner {
+  background: var(--accent-soft); border: 1px solid #f0d784; color: #785506;
+  border-radius: 12px; padding: 9px 11px; font-size: 12px; margin-bottom: 10px;
+}
+.empty-state {
+  text-align: center; padding: 24px 12px; color: var(--muted); font-size: 13px;
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-row">
+    <div class="brand-box">
+      <div class="brand-logo">BIG<br>JO</div>
+      <div>
+        <div class="brand-title">BIG JO <span class="brand-badge">PRO</span></div>
+        <div class="brand-sub">أكل، بدائل ذكية، سوق، تقارير، وإنبودي</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="installBtn" class="hdr-btn gold" style="display:none;" onclick="triggerInstall()">⬇ تثبيت</button>
+      <button class="hdr-btn" onclick="openBackupModal()">
+        <span id="syncDot" class="sync-dot"></span>
+        <span>☁ مزامنة جوجل</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="main-wrap" id="appRoot">
+  <section id="tab-today" class="tab-view active"></section>
+  <section id="tab-market" class="tab-view"></section>
+  <section id="tab-reports" class="tab-view"></section>
+  <section id="tab-inbody" class="tab-view"></section>
+  <section id="tab-supps" class="tab-view"></section>
+</main>
+
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18M9 15l2 2 4-4"/></svg>
+      <span>اليوم</span>
+    </button>
+    <button class="nav-btn" data-tab="market" onclick="switchTab('market')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.5L21 8H7"/></svg>
+      <span>السوق</span>
+    </button>
+    <button class="nav-btn" data-tab="reports" onclick="switchTab('reports')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <span>التقارير</span>
+    </button>
+    <button class="nav-btn" data-tab="inbody" onclick="switchTab('inbody')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+      <span>الإنبودي</span>
+    </button>
+    <button class="nav-btn" data-tab="supps" onclick="switchTab('supps')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="9" width="16" height="6" rx="3" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/></svg>
+      <span>المكملات</span>
+    </button>
+  </div>
+</nav>
+
+<div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal-sheet" id="modalContent"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function() {
+'use strict';
+
+/* ==================== ERROR BOUNDARY ==================== */
+window.onerror = function(msg) {
+  var root = document.getElementById('appRoot');
+  if (root && !root.innerHTML.trim()) {
+    root.innerHTML = '<div class="card"><h3>حدث خطأ غير متوقع</h3><p>' + String(msg) + '</p><button class="btn btn-primary" onclick="localStorage.clear();location.reload()">إعادة ضبط التطبيق</button></div>';
+  }
+};
+
+/* ==================== PWA REGISTRATION & INSTALL ==================== */
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  var btn = document.getElementById('installBtn');
+  if (btn) btn.style.display = 'inline-flex';
+});
+window.triggerInstall = function() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function() {
+    deferredPrompt = null;
+    var btn = document.getElementById('installBtn');
+    if (btn) btn.style.display = 'none';
+  });
+};
+if (!window.AndroidBridge && 'serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  });
+}
+
+/* ==================== NUTRITION DATABASE ==================== */
+var FOOD_DB = [
+  { id: 'chicken_cooked', name: 'صدور فراخ مشوية', cat: 'بروتينات وألبان', unit: 'جم', per: 100, p: 31, c: 0, f: 3.6, kcal: 165, rawFactor: 1.33, marketName: 'صدور دجاج (بانيه سليم)' },
+  { id: 'chicken_raw', name: 'صدور فراخ نيئة', cat: 'بروتينات وألبان', unit: 'جم', per: 100, p: 23, c: 0, f: 2.6, kcal: 120, rawFactor: 1, marketName: 'صدور دجاج (بانيه سليم)' },
+  { id: 'beef_lean', name: 'لحمة مفرومة (قليلة الدهون)', cat: 'بروتينات وألبان', unit: 'جم', per: 100, p: 26, c: 0, f: 10, kcal: 196, rawFactor: 1.32, marketName: 'لحمة مفرومة' },
+  { id: 'beef_med', name: 'لحمة مفرومة (متوسطة الدهون)', cat: 'بروتينات وألبان', unit: 'جم', per: 100, p: 24, c: 0, f: 16, kcal: 245, rawFactor: 1.32, marketName: 'لحمة مفرومة' },
+  { id: 'steak', name: 'لحمة حمراء / ستيك مشوي', cat: 'بروتينات وألبان', unit: 'جم', per: 100, p: 28, c: 0, f: 8, kcal: 185, rawFactor: 1.33, marketName: 'لحمة حمراء (ستيك/كندوز)' },
+  { id: 'eggs_whole', name: 'بيض كامل (بيضة كبيرة)', cat: 'بروتينات وألبان', unit: 'بيضة', per: 1, p: 6.3, c: 0.4, f: 5.0, kcal: 72, rawFactor: 1, marketName: 'بيض كامل' },
+  { id: 'egg_white', name: 'بياض بيض', cat: 'بروتينات وألبان', unit: 'بياض', per: 1, p: 3.6, c: 0.2, f: 0.1, kcal: 17, rawFactor: 1, marketName: 'بيض (للبياض)' },
+  { id: 'tuna', name: 'تونة مصفاة (بدون زيت)', cat: 'بروتينات وألبان', unit: 'جم', per: 100, p: 25, c: 0, f: 1.0, kcal: 116, rawFactor: 1, marketName: 'تونة قطع' },
+  { id: 'fish_fillet', name: 'سمك فيليه / بلطي مشوي', cat: 'بروتينات وألبان', unit: 'جم', per: 100, p: 24, c: 0, f: 2.5, kcal: 120, rawFactor: 1.25, marketName: 'سمك فيليه / بلطي' },
+  { id: 'salmon', name: 'سمك سالمون مشوي', cat: 'بروتينات وألبان', unit: 'جم', per: 100, p: 25, c: 0, f: 12, kcal: 208, rawFactor: 1.2, marketName: 'سمك سالمون' },
+  { id: 'cottage', name: 'جبنة قريش', cat: 'بروتينات وألبان', unit: 'جم', per: 100, p: 11.5, c: 3.4, f: 4.3, kcal: 98, rawFactor: 1, marketName: 'جبنة قريش' },
+  { id: 'greek_yogurt', name: 'زبادي يوناني (علبة ~170 جم)', cat: 'بروتينات وألبان', unit: 'علبة', per: 1, p: 15, c: 7, f: 4, kcal: 125, rawFactor: 1, marketName: 'زبادي يوناني' },
+  { id: 'whey', name: 'بروتين باودر (واي)', cat: 'مكسرات وعطارة ومكملات أكل', unit: 'جم', per: 100, p: 80, c: 7, f: 5, kcal: 395, rawFactor: 1, marketName: 'بروتين باودر' },
+  { id: 'cerelac', name: 'سريلاك', cat: 'نشويات', unit: 'جم', per: 100, p: 15, c: 68, f: 9, kcal: 413, rawFactor: 1, marketName: 'سريلاك' },
+  { id: 'sweet_potato', name: 'بطاطا مشوية', cat: 'نشويات', unit: 'جم', per: 100, p: 2.0, c: 21, f: 0.1, kcal: 90, rawFactor: 1.25, marketName: 'بطاطا حلوة' },
+  { id: 'rice_cooked', name: 'رز مسلوق', cat: 'نشويات', unit: 'جم', per: 100, p: 2.7, c: 28, f: 0.3, kcal: 130, rawFactor: 0.36, marketName: 'أرز أبيض/بسمتي (نيء)' },
+  { id: 'oats', name: 'شوفان (جاف)', cat: 'نشويات', unit: 'جم', per: 100, p: 13.5, c: 67, f: 6.5, kcal: 380, rawFactor: 1, marketName: 'شوفان' },
+  { id: 'pasta_cooked', name: 'مكرونة مسلوقة', cat: 'نشويات', unit: 'جم', per: 100, p: 5, c: 25, f: 0.9, kcal: 131, rawFactor: 0.45, marketName: 'مكرونة (جافة)' },
+  { id: 'baladi_bread', name: 'عيش بلدي (رغيف ~90 جم)', cat: 'نشويات', unit: 'رغيف', per: 1, p: 8, c: 45, f: 1.5, kcal: 230, rawFactor: 1, marketName: 'عيش بلدي' },
+  { id: 'zucchini', name: 'كوسة', cat: 'خضار وفاكهة', unit: 'جم', per: 100, p: 1.2, c: 3.1, f: 0.3, kcal: 17, rawFactor: 1.05, marketName: 'كوسة' },
+  { id: 'broccoli', name: 'بروكلي', cat: 'خضار وفاكهة', unit: 'جم', per: 100, p: 2.8, c: 6.6, f: 0.4, kcal: 34, rawFactor: 1.05, marketName: 'بروكلي' },
+  { id: 'banana', name: 'موزة', cat: 'خضار وفاكهة', unit: 'حبة', per: 1, p: 1.3, c: 27, f: 0.4, kcal: 105, rawFactor: 1, marketName: 'موز' },
+  { id: 'strawberry', name: 'فراولة', cat: 'خضار وفاكهة', unit: 'جم', per: 100, p: 0.7, c: 7.7, f: 0.3, kcal: 32, rawFactor: 1, marketName: 'فراولة' },
+  { id: 'dates', name: 'تمر', cat: 'مكسرات وعطارة ومكملات أكل', unit: 'تمرة', per: 1, p: 0.2, c: 6, f: 0, kcal: 24, rawFactor: 1, marketName: 'تمر' },
+  { id: 'almonds', name: 'لوز ني', cat: 'مكسرات وعطارة ومكملات أكل', unit: 'جم', per: 100, p: 21, c: 22, f: 50, kcal: 579, rawFactor: 1, marketName: 'لوز ني' },
+  { id: 'peanut_butter', name: 'زبدة فول سوداني (ملعقة ~16 جم)', cat: 'مكسرات وعطارة ومكملات أكل', unit: 'ملعقة', per: 1, p: 4, c: 3.2, f: 8, kcal: 95, rawFactor: 1, marketName: 'زبدة فول سوداني' }
+];
+
+function getFood(id) {
+  for (var i = 0; i < FOOD_DB.length; i++) if (FOOD_DB[i].id === id) return FOOD_DB[i];
+  return null;
+}
+
+/* ==================== DEFAULT STATE ==================== */
+var SLOTS_META = [
+  { id: 'fasting', title: 'على الريق صباحاً', icon: '🌅' },
+  { id: 'meal1', title: 'وجبة 1', icon: '🥣' },
+  { id: 'meal2', title: 'وجبة 2', icon: '🍽️' },
+  { id: 'meal3', title: 'وجبة 3', icon: '🥗' },
+  { id: 'pre', title: 'قبل التمرين', icon: '💪' },
+  { id: 'post', title: 'بعد التمرين', icon: '⚡' },
+  { id: 'sleep', title: 'قبل النوم', icon: '🌙' }
+];
+
+function getDefaultState() {
+  return {
+    version: 2,
+    updatedAt: new Date().toISOString(),
+    settings: {
+      marketDays: 7,
+      weightsAreCooked: true,
+      chefaaDiscount: true,
+      carbChoices: {
+        m2_carb: 'sweet_potato',
+        m3_carb: 'sweet_potato',
+        post_carb: 'cerelac'
+      }
+    },
+    meals: [
+      { id: 'm1_cerelac', slot: 'meal1', foodId: 'cerelac', name: 'سريلاك', qty: 70, unit: 'جم' },
+      { id: 'm1_whey', slot: 'meal1', foodId: 'whey', name: 'بروتين', qty: 30, unit: 'جم' },
+      { id: 'm1_banana', slot: 'meal1', foodId: 'banana', name: 'موزة', qty: 1, unit: 'حبة' },
+      { id: 'm1_straw', slot: 'meal1', foodId: 'strawberry', name: 'فراولة', qty: 30, unit: 'جم' },
+      { id: 'm1_beef', slot: 'meal1', foodId: 'beef_lean', name: 'لحمة مفرومة', qty: 150, unit: 'جم' },
+      { id: 'm1_pb', slot: 'meal1', foodId: 'peanut_butter', name: 'زبدة فول سوداني', qty: 2, unit: 'ملعقة' },
+      {
+        id: 'm2_carb', slot: 'meal2', foodId: 'sweet_potato', name: 'بطاطا مشوية أو رز مسلوق', qty: 250, unit: 'جم',
+        carbGroup: 'm2_carb',
+        carbOptions: [
+          { foodId: 'sweet_potato', label: 'بطاطا مشوية', qty: 250, unit: 'جم' },
+          { foodId: 'rice_cooked', label: 'رز مسلوق', qty: 250, unit: 'جم' }
+        ]
+      },
+      { id: 'm2_chicken', slot: 'meal2', foodId: 'chicken_cooked', name: 'صدور مشوية', qty: 200, unit: 'جم' },
+      { id: 'm2_zucchini', slot: 'meal2', foodId: 'zucchini', name: 'كوسة', qty: 100, unit: 'جم' },
+      {
+        id: 'm3_carb', slot: 'meal3', foodId: 'sweet_potato', name: 'بطاطا مشوية أو رز مسلوق', qty: 250, unit: 'جم',
+        carbGroup: 'm3_carb',
+        carbOptions: [
+          { foodId: 'sweet_potato', label: 'بطاطا مشوية', qty: 250, unit: 'جم' },
+          { foodId: 'rice_cooked', label: 'رز مسلوق', qty: 250, unit: 'جم' }
+        ]
+      },
+      { id: 'm3_chicken', slot: 'meal3', foodId: 'chicken_cooked', name: 'صدور مشوية', qty: 200, unit: 'جم' },
+      { id: 'm3_zucchini', slot: 'meal3', foodId: 'zucchini', name: 'كوسة', qty: 100, unit: 'جم' },
+      { id: 'pre_dates', slot: 'pre', foodId: 'dates', name: 'تمر', qty: 5, unit: 'تمرة' },
+      { id: 'pre_almonds', slot: 'pre', foodId: 'almonds', name: 'لوز ني', qty: 20, unit: 'جم' },
+      { id: 'pre_banana', slot: 'pre', foodId: 'banana', name: 'موزة', qty: 1, unit: 'حبة' },
+      {
+        id: 'post_carb', slot: 'post', foodId: 'cerelac', name: 'سريلاك أو بطاطا أو رز', qty: 100, unit: 'جم',
+        carbGroup: 'post_carb',
+        carbOptions: [
+          { foodId: 'cerelac', label: '100 جم سريلاك', qty: 100, unit: 'جم' },
+          { foodId: 'sweet_potato', label: '300 جم بطاطا', qty: 300, unit: 'جم' },
+          { foodId: 'rice_cooked', label: '300 جم رز مسلوق', qty: 300, unit: 'جم' }
+        ]
+      },
+      { id: 'post_chicken', slot: 'post', foodId: 'chicken_cooked', name: 'صدور مشوية', qty: 250, unit: 'جم' },
+      { id: 'post_zucchini', slot: 'post', foodId: 'zucchini', name: 'كوسة', qty: 100, unit: 'جم' },
+      { id: 'slp_cottage', slot: 'sleep', foodId: 'cottage', name: 'جبنة قريش', qty: 150, unit: 'جم' },
+      { id: 'slp_yogurt', slot: 'sleep', foodId: 'greek_yogurt', name: 'زبادي يوناني', qty: 1, unit: 'علبة' }
+    ],
+    supplements: [
+      { id: 'sup_power', name: 'ليمتلس باور ماكس (مالتي فيتامين)', dose: 'بعد الأكل — 30 قرص', price: 310, status: 'buy', slots: ['meal1', 'post'], timing: 'بعد الأكل' },
+      { id: 'sup_chrom', name: 'أورجانيك نيشن كروميوم (200)', dose: 'قبل الأكل — 100 قرص', price: 295, status: 'buy', slots: ['meal2', 'post'], timing: 'قبل الأكل' },
+      { id: 'sup_omega', name: 'ليمتلس أوميجا 3 (2000 مجم)', dose: 'وسط الأكل — 30 كبسولة', price: 230, status: 'buy', slots: ['meal1', 'post'], timing: 'وسط الأكل' },
+      { id: 'sup_vitd', name: 'ليمتلس أوسوفورتين د3 (5000)', dose: 'قبل النوم — 30 قرص', price: 130, status: 'buy', slots: ['sleep'], timing: 'قبل النوم' },
+      { id: 'sup_spasmo', name: 'سبازمو ديجستين', dose: 'عند الحاجة — 30 قرص', price: 78, status: 'buy', slots: [], timing: 'قبل الأكل عند الحاجة' },
+      { id: 'sup_mag', name: 'ماغنسيوم بلس', dose: 'قبل النوم — 30 قرص', price: 75, status: 'buy', slots: ['sleep'], timing: 'قبل النوم' },
+      { id: 'sup_vitc', name: 'فيتاسيد ج فوار (2000 ملجم)', dose: 'على الريق — 12 قرص', price: 54, status: 'buy', slots: ['fasting'], timing: 'على الريق' },
+      { id: 'sup_zinc', name: 'أكتوزنك (50 ملجم زنك)', dose: 'بعد الأكل — 20 كبسولة', price: 50, status: 'buy', slots: ['meal1'], timing: 'بعد الأكل' },
+      { id: 'sup_lcarn', name: 'إل كارنتين بلس (2000 ملجم)', dose: 'على الريق صباحاً', price: 0, status: 'pending', slots: ['fasting'], timing: 'على الريق' },
+      { id: 'sup_calc', name: 'كالسيوم', dose: 'قبل النوم', price: 0, status: 'pending', slots: ['sleep'], timing: 'قبل النوم' }
+    ],
+    swaps: {},
+    logs: {},
+    marketChecks: {},
+    customMarket: [],
+    inbody: [],
+    demoDates: []
+  };
+}
+
+var STORAGE_KEY = 'big_jo_app_state_v2';
+var CLOUD_KEY = 'big_jo_cloud_cfg_v1';
+var state = loadState();
+var cloudCfg = loadCloudCfg();
+var activeTab = 'today';
+var selectedDate = formatDateKey(new Date());
+var reportWeekOffset = 0;
+var syncTimer = null;
+var pendingCloudPush = false;
+
+function loadState() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return getDefaultState();
+    var parsed = JSON.parse(raw);
+    var def = getDefaultState();
+    parsed.settings = Object.assign({}, def.settings, parsed.settings || {});
+    parsed.settings.carbChoices = Object.assign({}, def.settings.carbChoices, (parsed.settings && parsed.settings.carbChoices) || {});
+    if (!Array.isArray(parsed.meals) || !parsed.meals.length) parsed.meals = def.meals;
+    if (!Array.isArray(parsed.supplements)) parsed.supplements = def.supplements;
+    if (!parsed.swaps) parsed.swaps = {};
+    if (!parsed.logs) parsed.logs = {};
+    if (!parsed.marketChecks) parsed.marketChecks = {};
+    if (!Array.isArray(parsed.customMarket)) parsed.customMarket = [];
+    if (!Array.isArray(parsed.inbody)) parsed.inbody = [];
+    if (!Array.isArray(parsed.demoDates)) parsed.demoDates = [];
+    return parsed;
+  } catch (e) {
+    return getDefaultState();
+  }
+}
+
+function loadCloudCfg() {
+  try {
+    var raw = localStorage.getItem(CLOUD_KEY);
+    if (!raw) return { url: '', pin: '', autoSync: true, email: '', lastSync: '' };
+    return Object.assign({ url: '', pin: '', autoSync: true, email: '', lastSync: '' }, JSON.parse(raw));
+  } catch (e) {
+    return { url: '', pin: '', autoSync: true, email: '', lastSync: '' };
+  }
+}
+function saveCloudCfg() {
+  try { localStorage.setItem(CLOUD_KEY, JSON.stringify(cloudCfg)); } catch (e) {}
+  updateSyncDot();
+}
+
+function setSyncDot(mode) {
+  var dot = document.getElementById('syncDot');
+  if (!dot) return;
+  dot.className = 'sync-dot' + (mode ? ' ' + mode : '');
+}
+function updateSyncDot() {
+  if (!cloudCfg.url || !cloudCfg.pin) setSyncDot('');
+  else if (pendingCloudPush) setSyncDot('error');
+  else if (cloudCfg.lastSync) setSyncDot('synced');
+  else setSyncDot('syncing');
+}
+
+function saveState(opts) {
+  state.updatedAt = new Date().toISOString();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  var skipCloud = opts && opts.skipCloud;
+  var withPhotos = !!(opts && opts.withPhotos);
+  if (!skipCloud && cloudCfg.url && cloudCfg.pin && cloudCfg.autoSync) {
+    scheduleAutoSync(withPhotos);
+  }
+}
+
+/* ==================== GOOGLE DRIVE & GMAIL SYNC ENGINE ==================== */
+function cloudRequest(payload) {
+  if (!cloudCfg.url || !cloudCfg.pin) {
+    return Promise.reject(new Error('أدخل رابط Google Apps Script والكود السري أولاً'));
+  }
+  return fetch(cloudCfg.url.trim(), {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ pin: cloudCfg.pin }, payload)),
+    redirect: 'follow'
+  }).then(function(res) {
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.text();
+  }).then(function(txt) {
+    var data;
+    try { data = JSON.parse(txt); } catch (e) {
+      throw new Error('تأكد إن إعداد النشر Who has access مضبوط على Anyone');
+    }
+    if (!data.ok) throw new Error(data.error || 'فشل الاتصال بحساب جوجل');
+    return data;
+  });
+}
+
+function collectAllPhotos() {
+  var photos = {};
+  var jobs = state.inbody.filter(function(x) { return x.hasPhoto; }).map(function(x) {
+    return getPhoto(x.id).then(function(url) { if (url) photos[x.id] = url; });
+  });
+  return Promise.all(jobs).then(function() { return photos; });
+}
+
+var queuedWithPhotos = false;
+function scheduleAutoSync(withPhotos) {
+  if (withPhotos) queuedWithPhotos = true;
+  clearTimeout(syncTimer);
+  setSyncDot('syncing');
+  syncTimer = setTimeout(function() {
+    var sendPhotos = queuedWithPhotos;
+    queuedWithPhotos = false;
+    var photoPromise = sendPhotos ? collectAllPhotos() : Promise.resolve(null);
+    photoPromise.then(function(photos) {
+      var payload = { action: 'save', state: state };
+      if (photos) payload.photos = photos;
+      return cloudRequest(payload);
+    }).then(function(res) {
+      pendingCloudPush = false;
+      cloudCfg.lastSync = res.savedAt || new Date().toISOString();
+      if (res.email) cloudCfg.email = res.email;
+      saveCloudCfg();
+      setSyncDot('synced');
+    }).catch(function() {
+      pendingCloudPush = true;
+      setSyncDot('error');
+    });
+  }, 2200);
+}
+
+window.addEventListener('online', function() {
+  if (pendingCloudPush && cloudCfg.url && cloudCfg.pin && cloudCfg.autoSync) {
+    scheduleAutoSync(true);
+  }
+});
+
+/* ==================== INDEXEDDB FOR INBODY PHOTOS ==================== */
+var IDB_NAME = 'BigJoInBodyDB';
+var IDB_STORE = 'photos';
+function openPhotoDB() {
+  return new Promise(function(resolve, reject) {
+    if (!window.indexedDB) return reject(new Error('No IDB'));
+    var req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = function(e) {
+      var db = e.target.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = function(e) { resolve(e.target.result); };
+    req.onerror = function(e) { reject(e.target.error); };
+  });
+}
+function savePhoto(id, dataUrl) {
+  return openPhotoDB().then(function(db) {
+    return new Promise(function(resolve, reject) {
+      var tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(dataUrl, id);
+      tx.oncomplete = function() { resolve(true); };
+      tx.onerror = function() { reject(); };
+    });
+  }).catch(function() {
+    try { localStorage.setItem('bigjo_photo_' + id, dataUrl); } catch (e) {}
+  });
+}
+function getPhoto(id) {
+  return openPhotoDB().then(function(db) {
+    return new Promise(function(resolve) {
+      var tx = db.transaction(IDB_STORE, 'readonly');
+      var req = tx.objectStore(IDB_STORE).get(id);
+      req.onsuccess = function() { resolve(req.result || null); };
+      req.onerror = function() { resolve(null); };
+    });
+  }).catch(function() {
+    return localStorage.getItem('bigjo_photo_' + id) || null;
+  });
+}
+function deletePhoto(id) {
+  return openPhotoDB().then(function(db) {
+    return new Promise(function(resolve) {
+      var tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).delete(id);
+      tx.oncomplete = function() { resolve(true); };
+      tx.onerror = function() { resolve(false); };
+    });
+  }).catch(function() {
+    localStorage.removeItem('bigjo_photo_' + id);
+  });
+}
+
+/* ==================== HELPERS ==================== */
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+function formatDateKey(d) {
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function parseDateKey(str) {
+  var p = str.split('-');
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+var AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+function formatArabicDate(key) {
+  var d = parseDateKey(key);
+  return AR_DAYS[d.getDay()] + '، ' + d.getDate() + ' ' + AR_MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+}
+function formatSyncTime(iso) {
+  if (!iso) return 'لم تتم بعد';
+  try {
+    var d = new Date(iso);
+    return d.getDate() + '/' + (d.getMonth() + 1) + ' — ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  } catch (e) { return iso; }
+}
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function round1(n) { return Math.round((Number(n) || 0) * 10) / 10; }
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(function() { t.classList.remove('show'); }, 2600);
+}
+
+function getBaseMealItem(item) {
+  var foodId = item.foodId;
+  var qty = item.qty;
+  var unit = item.unit;
+  var displayName = item.name;
+  if (item.carbGroup && item.carbOptions) {
+    var chosen = state.settings.carbChoices[item.carbGroup] || item.carbOptions[0].foodId;
+    for (var i = 0; i < item.carbOptions.length; i++) {
+      if (item.carbOptions[i].foodId === chosen) {
+        foodId = item.carbOptions[i].foodId;
+        qty = item.carbOptions[i].qty;
+        unit = item.carbOptions[i].unit;
+        displayName = item.carbOptions[i].label;
+        break;
+      }
+    }
+  }
+  var db = getFood(foodId);
+  var mult = db ? (qty / db.per) : 0;
+  var p = item.customMacros ? (item.customMacros.p || 0) : (db ? db.p * mult : 0);
+  var c = item.customMacros ? (item.customMacros.c || 0) : (db ? db.c * mult : 0);
+  var f = item.customMacros ? (item.customMacros.f || 0) : (db ? db.f * mult : 0);
+  var kcal = item.customMacros ? (item.customMacros.kcal || 0) : (db ? db.kcal * mult : 0);
+  return {
+    foodId: foodId,
+    name: displayName,
+    qty: qty,
+    unit: unit,
+    cat: item.cat || (db ? db.cat : 'إضافات يدوية'),
+    rawFactor: db ? db.rawFactor : 1,
+    marketName: db ? db.marketName : displayName,
+    p: round1(p), c: round1(c), f: round1(f), kcal: Math.round(kcal)
+  };
+}
+
+function getEffectiveMealItem(item) {
+  var base = getBaseMealItem(item);
+  var sw = state.swaps[item.id];
+  if (!sw) return Object.assign({ swapped: false }, base);
+  return {
+    swapped: true,
+    daysPerWeek: sw.daysPerWeek || 7,
+    foodId: sw.foodId || 'custom',
+    name: sw.name,
+    qty: sw.qty,
+    unit: sw.unit,
+    cat: sw.cat || 'بروتينات وألبان',
+    rawFactor: sw.rawFactor || 1,
+    marketName: sw.marketName || sw.name,
+    p: round1(sw.p), c: round1(sw.c), f: round1(sw.f), kcal: Math.round(sw.kcal),
+    origName: base.name, origQty: base.qty, origUnit: base.unit
+  };
+}
+
+function getDayChecklistKeys() {
+  var keys = [];
+  state.meals.forEach(function(m) { keys.push({ key: 'food:' + m.id, type: 'food' }); });
+  SLOTS_META.forEach(function(slot) {
+    state.supplements.forEach(function(s) {
+      if (s.slots && s.slots.indexOf(slot.id) !== -1) {
+        keys.push({ key: 'supp:' + slot.id + ':' + s.id, type: 'supp' });
+      }
+    });
+  });
+  return keys;
+}
+
+function getDayStats(dateKey) {
+  var log = state.logs[dateKey] || {};
+  var keys = getDayChecklistKeys();
+  var totalFood = 0, doneFood = 0, totalSupp = 0, doneSupp = 0;
+  keys.forEach(function(k) {
+    if (k.type === 'food') { totalFood++; if (log[k.key]) doneFood++; }
+    else { totalSupp++; if (log[k.key]) doneSupp++; }
+  });
+  var total = totalFood + totalSupp;
+  var done = doneFood + doneSupp;
+  var pct = total ? Math.round((done / total) * 100) : 0;
+  return { total: total, done: done, pct: pct, totalFood: totalFood, doneFood: doneFood, totalSupp: totalSupp, doneSupp: doneSupp };
+}
+
+/* ==================== TAB SWITCHING ==================== */
+window.switchTab = function(tab) {
+  activeTab = tab;
+  var views = document.querySelectorAll('.tab-view');
+  for (var i = 0; i < views.length; i++) views[i].classList.remove('active');
+  var el = document.getElementById('tab-' + tab);
+  if (el) el.classList.add('active');
+  var btns = document.querySelectorAll('.nav-btn');
+  for (var j = 0; j < btns.length; j++) {
+    btns[j].classList.toggle('active', btns[j].getAttribute('data-tab') === tab);
+  }
+  renderActiveTab();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+};
+
+function renderActiveTab() {
+  if (activeTab === 'today') renderToday();
+  else if (activeTab === 'market') renderMarket();
+  else if (activeTab === 'reports') renderReports();
+  else if (activeTab === 'inbody') renderInBody();
+  else if (activeTab === 'supps') renderSupps();
+}
+
+/* ==================== TAB 1: TODAY ==================== */
+window.shiftDate = function(delta) {
+  var d = parseDateKey(selectedDate);
+  d.setDate(d.getDate() + delta);
+  selectedDate = formatDateKey(d);
+  renderToday();
+};
+window.goToday = function() {
+  selectedDate = formatDateKey(new Date());
+  renderToday();
+};
+window.toggleCheck = function(itemKey) {
+  if (!state.logs[selectedDate]) state.logs[selectedDate] = {};
+  state.logs[selectedDate][itemKey] = !state.logs[selectedDate][itemKey];
+  if (!state.logs[selectedDate][itemKey]) delete state.logs[selectedDate][itemKey];
+  saveState();
+  renderToday();
+};
+window.setCarbChoice = function(group, foodId) {
+  state.settings.carbChoices[group] = foodId;
+  saveState();
+  renderToday();
+  showToast('تم تحديث اختيار الكارب وقائمة السوق');
+};
+window.deleteMealItem = function(id) {
+  if (!confirm('حذف هذا الصنف من الجدول؟')) return;
+  state.meals = state.meals.filter(function(m) { return m.id !== id; });
+  delete state.swaps[id];
+  saveState();
+  renderToday();
+  showToast('تم حذف الصنف');
+};
+
+function renderToday() {
+  var stats = getDayStats(selectedDate);
+  var totP = 0, totC = 0, totF = 0, totK = 0;
+  state.meals.forEach(function(m) {
+    var ef = getEffectiveMealItem(m);
+    totP += ef.p; totC += ef.c; totF += ef.f; totK += ef.kcal;
+  });
+  var isToday = selectedDate === formatDateKey(new Date());
+  var log = state.logs[selectedDate] || {};
+
+  var html = '';
+  html += '<div class="card">';
+  html += '  <div class="date-bar">';
+  html += '    <button class="date-nav-btn" onclick="shiftDate(-1)" title="اليوم السابق">‹</button>';
+  html += '    <div class="date-label" onclick="goToday()" style="cursor:pointer;">';
+  html += '      <strong>' + esc(formatArabicDate(selectedDate)) + (isToday ? ' <span class="pill pill-green">اليوم</span>' : '') + '</strong>';
+  html += '      <span>إنجاز اليوم: ' + stats.done + ' من ' + stats.total + ' (' + stats.pct + '%)</span>';
+  html += '    </div>';
+  html += '    <button class="date-nav-btn" onclick="shiftDate(1)" title="اليوم التالي">›</button>';
+  html += '  </div>';
+  html += '  <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:' + stats.pct + '%"></div></div>';
+  html += '  <div class="macro-grid">';
+  html += '    <div class="macro-box"><strong>' + Math.round(totK) + '</strong><span>سعر حراري</span></div>';
+  html += '    <div class="macro-box"><strong>' + Math.round(totP) + ' جم</strong><span>بروتين</span></div>';
+  html += '    <div class="macro-box"><strong>' + Math.round(totC) + ' جم</strong><span>كارب</span></div>';
+  html += '    <div class="macro-box"><strong>' + Math.round(totF) + ' جم</strong><span>دهون</span></div>';
+  html += '  </div>';
+  html += '</div>';
+
+  SLOTS_META.forEach(function(slot) {
+    var slotMeals = state.meals.filter(function(m) { return m.slot === slot.id; });
+    var slotSupps = state.supplements.filter(function(s) { return s.slots && s.slots.indexOf(slot.id) !== -1; });
+
+    html += '<div class="slot-card">';
+    html += '  <div class="slot-head">';
+    html += '    <div class="slot-head-title"><span>' + slot.icon + '</span><span>' + esc(slot.title) + '</span></div>';
+    html += '    <div class="slot-head-actions">';
+    html += '      <button class="mini-btn" onclick="openAddFoodModal(\'' + slot.id + '\')">+ أكل</button>';
+    html += '      <button class="mini-btn" onclick="openSuppModal(null,\'' + slot.id + '\')">+ مكمل</button>';
+    html += '    </div>';
+    html += '  </div>';
+    html += '  <div class="slot-body">';
+
+    if (slotMeals.length) {
+      html += '<div class="section-lbl">🍴 الأكل</div>';
+      slotMeals.forEach(function(m) {
+        var ef = getEffectiveMealItem(m);
+        var key = 'food:' + m.id;
+        var checked = !!log[key];
+        html += '<div class="item-row ' + (checked ? 'checked' : '') + '">';
+        html += '  <button class="chk-box" onclick="toggleCheck(\'' + key + '\')">' + (checked ? '✓' : '') + '</button>';
+        html += '  <div class="item-info">';
+        html += '    <div class="item-name">' + esc(ef.qty + ' ' + ef.unit + ' ' + ef.name) + '</div>';
+        html += '    <div class="item-meta">';
+        html += '      <span class="pill pill-teal">' + ef.p + ' جم بروتين</span>';
+        html += '      <span>' + ef.f + ' جم دهون</span>';
+        html += '      <span>• ' + ef.kcal + ' سعر</span>';
+        if (ef.swapped) {
+          html += '  <span class="pill pill-gold">بديل (' + ef.daysPerWeek + ' أيام/أسبوع)</span>';
+        }
+        html += '    </div>';
+        if (m.carbOptions && !ef.swapped) {
+          var curCarb = state.settings.carbChoices[m.carbGroup] || m.carbOptions[0].foodId;
+          html += '<div class="carb-pills">';
+          m.carbOptions.forEach(function(opt) {
+            html += '<button class="carb-pill ' + (curCarb === opt.foodId ? 'active' : '') + '" onclick="setCarbChoice(\'' + m.carbGroup + '\',\'' + opt.foodId + '\')">' + esc(opt.label) + '</button>';
+          });
+          html += '</div>';
+        }
+        html += '  </div>';
+        html += '  <button class="swap-btn ' + (ef.swapped ? 'active-swap' : '') + '" onclick="openSwapModal(\'' + m.id + '\')">⇄ ' + (ef.swapped ? 'تعديل البديل' : 'بديل') + '</button>';
+        if (m.custom) {
+          html += '  <button class="del-icon-btn" onclick="deleteMealItem(\'' + m.id + '\')">✕</button>';
+        }
+        html += '</div>';
+      });
+    } else {
+      html += '<div style="font-size:12px;color:var(--muted);padding:4px 2px;">لا يوجد أكل في هذا التوقيت</div>';
+    }
+
+    if (slotSupps.length) {
+      html += '<div class="section-lbl supp">💊 المكملات</div>';
+      slotSupps.forEach(function(s) {
+        var key = 'supp:' + slot.id + ':' + s.id;
+        var checked = !!log[key];
+        html += '<div class="item-row ' + (checked ? 'checked' : '') + '">';
+        html += '  <button class="chk-box" onclick="toggleCheck(\'' + key + '\')">' + (checked ? '✓' : '') + '</button>';
+        html += '  <div class="item-info">';
+        html += '    <div class="item-name">' + esc(s.name) + '</div>';
+        html += '    <div class="item-meta">';
+        if (s.timing) html += '<span class="pill pill-teal">' + esc(s.timing) + '</span>';
+        if (s.dose) html += '<span>' + esc(s.dose) + '</span>';
+        html += '    </div>';
+        html += '  </div>';
+        html += '</div>';
+      });
+    }
+
+    html += '  </div>';
+    html += '</div>';
+  });
+
+  document.getElementById('tab-today').innerHTML = html;
+}
+
+/* ==================== SMART SWAP MODAL ==================== */
+var currentSwapMealId = null;
+window.openSwapModal = function(mealId) {
+  currentSwapMealId = mealId;
+  var item = state.meals.find(function(m) { return m.id === mealId; });
+  if (!item) return;
+  var base = getBaseMealItem(item);
+  var existing = state.swaps[mealId];
+
+  var opts = '<option value="custom">✍️ كتابة بديل مخصص بنفسي</option>';
+  FOOD_DB.forEach(function(f) {
+    var sel = (existing && existing.foodId === f.id) ? ' selected' : (!existing && base.foodId === 'chicken_cooked' && f.id === 'beef_lean' ? ' selected' : (!existing && base.foodId === 'beef_lean' && f.id === 'eggs_whole' ? ' selected' : ''));
+    opts += '<option value="' + f.id + '"' + sel + '>' + esc(f.name) + ' (' + f.p + ' جم بروتين / ' + f.f + ' جم دهون لكل ' + f.per + ' ' + f.unit + ')</option>';
+  });
+
+  var html = '';
+  html += '<div class="modal-head"><h3>⇄ البديل الذكي</h3><button class="close-x" onclick="closeModal()">×</button></div>';
+  html += '<div class="note-banner"><strong>الصنف الأصلي:</strong> ' + esc(base.qty + ' ' + base.unit + ' ' + base.name) + '<br>بروتين: <b>' + base.p + ' جم</b> | دهون: <b>' + base.f + ' جم</b> | كارب: <b>' + base.c + ' جم</b> | سعرات: <b>' + base.kcal + '</b></div>';
+
+  html += '<div class="field"><label>اختار البديل أو اكتب بديل مخصص</label><select id="swFoodSelect" onchange="recalcSwapPreview()">' + opts + '</select></div>';
+
+  html += '<div id="swCustomBox" style="display:none;background:#f8fafc;padding:10px;border-radius:12px;border:1px solid var(--border);margin-bottom:10px;">';
+  html += '  <div class="field"><label>اسم البديل المخصص</label><input id="swCustomName" type="text" placeholder="مثال: كفتة مشوية / سمك ماكريل..." value="' + esc(existing && existing.foodId === 'custom' ? existing.name : '') + '" oninput="recalcSwapPreview()"></div>';
+  html += '  <div class="grid-3">';
+  html += '    <div class="field"><label>بروتين / 100 جم</label><input id="swCustP" type="number" step="0.5" value="' + (existing && existing.foodId === 'custom' ? (existing.per100P || 24) : 24) + '" oninput="recalcSwapPreview()"></div>';
+  html += '    <div class="field"><label>دهون / 100 جم</label><input id="swCustF" type="number" step="0.5" value="' + (existing && existing.foodId === 'custom' ? (existing.per100F || 10) : 10) + '" oninput="recalcSwapPreview()"></div>';
+  html += '    <div class="field"><label>كارب / 100 جم</label><input id="swCustC" type="number" step="0.5" value="' + (existing && existing.foodId === 'custom' ? (existing.per100C || 0) : 0) + '" oninput="recalcSwapPreview()"></div>';
+  html += '  </div>';
+  html += '</div>';
+
+  html += '<div class="grid-2">';
+  html += '  <div class="field"><label>طريقة الحساب الذكي</label><select id="swMode" onchange="recalcSwapPreview()">';
+  html += '    <option value="protein">تطابق البروتين (الأدق للعضلات)</option>';
+  html += '    <option value="calories">تطابق السعرات الحرارية</option>';
+  html += '    <option value="manual">كمية يدوية</option>';
+  html += '  </select></div>';
+  html += '  <div class="field"><label>كام يوم في الأسبوع؟</label><select id="swDays">';
+  for (var d = 1; d <= 7; d++) {
+    var dSel = ((existing && existing.daysPerWeek) || 7) === d ? ' selected' : '';
+    html += '<option value="' + d + '"' + dSel + '>' + d + (d === 1 ? ' يوم' : d === 2 ? ' يومين' : ' أيام') + ' / أسبوع</option>';
+  }
+  html += '  </select></div>';
+  html += '</div>';
+
+  html += '<div class="field" id="swManualQtyWrap" style="display:none;"><label>الكمية اليدوية</label><input id="swManualQty" type="number" value="' + (existing ? existing.qty : base.qty) + '" oninput="recalcSwapPreview()"></div>';
+  html += '<div id="swPreview" class="compare-box"></div>';
+  html += '<div class="btn-row">';
+  html += '  <button class="btn btn-primary" onclick="applySwap()">✓ حفظ البديل وتحديث السوق</button>';
+  if (existing) {
+    html += '  <button class="btn btn-danger" onclick="clearSwap(\'' + mealId + '\')">↩ رجّع الأصلي</button>';
+  }
+  html += '</div>';
+
+  openModal(html);
+  recalcSwapPreview();
+};
+
+window.recalcSwapPreview = function() {
+  var item = state.meals.find(function(m) { return m.id === currentSwapMealId; });
+  if (!item) return;
+  var base = getBaseMealItem(item);
+  var sel = document.getElementById('swFoodSelect').value;
+  var mode = document.getElementById('swMode').value;
+  document.getElementById('swCustomBox').style.display = sel === 'custom' ? 'block' : 'none';
+  document.getElementById('swManualQtyWrap').style.display = mode === 'manual' ? 'block' : 'none';
+
+  var target;
+  if (sel === 'custom') {
+    var cp = Number(document.getElementById('swCustP').value) || 0;
+    var cf = Number(document.getElementById('swCustF').value) || 0;
+    var cc = Number(document.getElementById('swCustC').value) || 0;
+    var ck = Math.round(cp * 4 + cc * 4 + cf * 9);
+    var cname = document.getElementById('swCustomName').value.trim() || 'بديل مخصص';
+    target = { id: 'custom', name: cname, unit: 'جم', per: 100, p: cp, c: cc, f: cf, kcal: ck, cat: base.cat, rawFactor: 1.25, marketName: cname };
+  } else {
+    target = getFood(sel);
+  }
+  if (!target) return;
+
+  var qty;
+  if (mode === 'manual') {
+    qty = Number(document.getElementById('swManualQty').value) || target.per;
+  } else if (mode === 'calories' && target.kcal > 0) {
+    qty = (base.kcal / target.kcal) * target.per;
+  } else if (target.p > 0 && base.p > 0) {
+    qty = (base.p / target.p) * target.per;
+  } else if (target.kcal > 0) {
+    qty = (base.kcal / target.kcal) * target.per;
+  } else {
+    qty = base.qty;
+  }
+
+  qty = target.per === 1 ? Math.max(0.5, Math.round(qty * 2) / 2) : Math.max(10, Math.round(qty / 5) * 5);
+  var mult = qty / target.per;
+  var rp = round1(target.p * mult);
+  var rf = round1(target.f * mult);
+  var rc = round1(target.c * mult);
+  var rk = Math.round(target.kcal * mult);
+  var fatDiff = round1(rf - base.f);
+
+  window._lastSwapCalc = {
+    foodId: target.id, name: target.name, qty: qty, unit: target.unit,
+    p: rp, c: rc, f: rf, kcal: rk, cat: target.cat, rawFactor: target.rawFactor,
+    marketName: target.marketName, per100P: target.p, per100F: target.f, per100C: target.c
+  };
+
+  var fatHint = '';
+  if (fatDiff > 6) {
+    fatHint = '<div style="margin-top:6px;font-size:11.5px;color:#b45309;">⚠️ الدهون أعلى بـ +' + fatDiff + ' جم عن الأصلي (ممكن تقلل الدهون المضافة في باقي الوجبة).</div>';
+  } else if (fatDiff < -5) {
+    fatHint = '<div style="margin-top:6px;font-size:11.5px;color:#15803d;">✓ دهون أقل بـ ' + Math.abs(fatDiff) + ' جم من الأصلي.</div>';
+  } else {
+    fatHint = '<div style="margin-top:6px;font-size:11.5px;color:#0f5257;">✓ توازن ممتاز وقريب جداً في البروتين والدهون.</div>';
+  }
+
+  document.getElementById('swPreview').innerHTML =
+    '<div style="font-weight:800;color:var(--primary-dark);margin-bottom:6px;">الكمية المحسوبة: <span style="color:var(--green);font-size:16px;">' + qty + ' ' + esc(target.unit) + ' ' + esc(target.name) + '</span></div>' +
+    '<div class="grid-3" style="text-align:center;font-size:12px;">' +
+    '  <div class="macro-box"><strong>' + rp + ' جم</strong><span>بروتين (أصل ' + base.p + ')</span></div>' +
+    '  <div class="macro-box"><strong>' + rf + ' جم</strong><span>دهون (أصل ' + base.f + ')</span></div>' +
+    '  <div class="macro-box"><strong>' + rk + '</strong><span>سعر (أصل ' + base.kcal + ')</span></div>' +
+    '</div>' + fatHint;
+};
+
+window.applySwap = function() {
+  if (!currentSwapMealId || !window._lastSwapCalc) return;
+  var days = Number(document.getElementById('swDays').value) || 7;
+  state.swaps[currentSwapMealId] = Object.assign({}, window._lastSwapCalc, { daysPerWeek: days });
+  saveState();
+  closeModal();
+  renderToday();
+  showToast('تم تفعيل البديل وتحديث قائمة السوق ✓');
+};
+
+window.clearSwap = function(mealId) {
+  delete state.swaps[mealId];
+  saveState();
+  closeModal();
+  renderToday();
+  showToast('تم الرجوع للصنف الأصلي');
+};
+
+/* ==================== ADD FOOD MODAL ==================== */
+window.openAddFoodModal = function(slotId) {
+  var opts = '<option value="custom">صنف مخصص</option>';
+  FOOD_DB.forEach(function(f) {
+    opts += '<option value="' + f.id + '">' + esc(f.name) + ' (' + f.unit + ')</option>';
+  });
+  var html = '<div class="modal-head"><h3>+ إضافة أكل للوجبة</h3><button class="close-x" onclick="closeModal()">×</button></div>' +
+    '<div class="field"><label>اختار من القائمة أو اكتب صنف جديد</label><select id="afSelect" onchange="syncAddFoodSelect()">' + opts + '</select></div>' +
+    '<div class="field"><label>اسم الصنف</label><input id="afName" type="text" placeholder="مثال: تفاحة / شوفان / تونة"></div>' +
+    '<div class="grid-2">' +
+    '  <div class="field"><label>الكمية</label><input id="afQty" type="number" value="100"></div>' +
+    '  <div class="field"><label>الوحدة</label><input id="afUnit" type="text" value="جم"></div>' +
+    '</div>' +
+    '<button class="btn btn-primary btn-block" onclick="saveNewFood(\'' + slotId + '\')">حفظ في الجدول</button>';
+  openModal(html);
+};
+window.syncAddFoodSelect = function() {
+  var id = document.getElementById('afSelect').value;
+  var f = getFood(id);
+  if (f) {
+    document.getElementById('afName').value = f.name;
+    document.getElementById('afQty').value = f.per === 1 ? 1 : 100;
+    document.getElementById('afUnit').value = f.unit;
+  }
+};
+window.saveNewFood = function(slotId) {
+  var foodId = document.getElementById('afSelect').value;
+  var name = document.getElementById('afName').value.trim();
+  var qty = Number(document.getElementById('afQty').value) || 1;
+  var unit = document.getElementById('afUnit').value.trim() || 'جم';
+  if (!name) { showToast('اكتب اسم الصنف الأول'); return; }
+  state.meals.push({ id: 'cust_' + Date.now(), slot: slotId, foodId: foodId, name: name, qty: qty, unit: unit, custom: true });
+  saveState();
+  closeModal();
+  renderToday();
+  showToast('تمت إضافة الصنف للوجبة ✓');
+};
+
+/* ==================== TAB 2: MARKET ==================== */
+window.setMarketDays = function(d) {
+  state.settings.marketDays = d;
+  saveState();
+  renderMarket();
+};
+window.toggleCookedBasis = function(checked) {
+  state.settings.weightsAreCooked = checked;
+  saveState();
+  renderMarket();
+};
+window.toggleMarketItem = function(key) {
+  state.marketChecks[key] = !state.marketChecks[key];
+  if (!state.marketChecks[key]) delete state.marketChecks[key];
+  saveState();
+  renderMarket();
+};
+window.resetMarketChecks = function() {
+  state.marketChecks = {};
+  saveState();
+  renderMarket();
+  showToast('تم تصفير علامات السوق');
+};
+window.addCustomMarketItem = function() {
+  var nameEl = document.getElementById('cmName');
+  var qtyEl = document.getElementById('cmQty');
+  var name = nameEl.value.trim();
+  if (!name) { showToast('اكتب اسم الصنف'); return; }
+  state.customMarket.push({ id: 'cm_' + Date.now(), name: name, qtyText: qtyEl.value.trim() || '1', cat: 'إضافات يدوية' });
+  saveState();
+  renderMarket();
+  showToast('تمت الإضافة لقائمة السوق');
+};
+window.delCustomMarket = function(id) {
+  state.customMarket = state.customMarket.filter(function(x) { return x.id !== id; });
+  saveState();
+  renderMarket();
+};
+
+function buildMarketItems() {
+  var days = state.settings.marketDays || 7;
+  var convertRaw = !!state.settings.weightsAreCooked;
+  var agg = {};
+
+  function addEntry(marketName, unit, qty, cat, rawFactor) {
+    var finalQty = convertRaw ? qty * (rawFactor || 1) : qty;
+    var key = marketName + '__' + unit;
+    if (!agg[key]) agg[key] = { key: key, name: marketName, unit: unit, qty: 0, cat: cat || 'إضافات يدوية' };
+    agg[key].qty += finalQty;
+  }
+
+  state.meals.forEach(function(m) {
+    var base = getBaseMealItem(m);
+    var sw = state.swaps[m.id];
+    if (!sw) {
+      addEntry(base.marketName, base.unit, base.qty * days, base.cat, base.rawFactor);
+    } else {
+      var swDays = Math.min(days, Math.round((sw.daysPerWeek / 7) * days));
+      if (days === 7) swDays = sw.daysPerWeek;
+      else if (days === 1) swDays = 1;
+      var origDays = Math.max(0, days - swDays);
+      if (swDays > 0) addEntry(sw.marketName || sw.name, sw.unit, sw.qty * swDays, sw.cat, sw.rawFactor || 1);
+      if (origDays > 0) addEntry(base.marketName, base.unit, base.qty * origDays, base.cat, base.rawFactor);
+    }
+  });
+
+  var list = Object.keys(agg).map(function(k) {
+    var it = agg[k];
+    var qtyText;
+    if (it.unit === 'جم') {
+      var g = Math.round(it.qty);
+      qtyText = g >= 1000 ? (round1(g / 1000) + ' كيلو (' + g + ' جم)') : (g + ' جم');
+    } else {
+      qtyText = round1(it.qty) + ' ' + it.unit;
+    }
+    return { key: 'm_' + it.key, name: it.name, qtyText: qtyText, cat: it.cat };
+  });
+
+  state.customMarket.forEach(function(cm) {
+    list.push({ key: 'c_' + cm.id, customId: cm.id, name: cm.name, qtyText: cm.qtyText, cat: 'إضافات يدوية' });
+  });
+  return list;
+}
+
+window.copyMarketWhatsapp = function() {
+  var days = state.settings.marketDays || 7;
+  var items = buildMarketItems();
+  var lines = ['🛒 *قائمة سوق BIG JO (' + (days === 1 ? 'يوم واحد' : days + ' أيام') + ')*', ''];
+  items.forEach(function(it) {
+    var mark = state.marketChecks[it.key] ? '✅' : '⬜';
+    lines.push(mark + ' ' + it.name + ' — ' + it.qtyText);
+  });
+  var txt = lines.join('\n');
+  if (window.AndroidBridge && window.AndroidBridge.copyText) {
+    window.AndroidBridge.copyText(txt);
+    showToast('تم نسخ القائمة للواتساب ✓');
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function() { showToast('تم نسخ القائمة للواتساب ✓'); }).catch(function() { prompt('انسخ القائمة:', txt); });
+  } else {
+    prompt('انسخ القائمة:', txt);
+  }
+};
+
+function renderMarket() {
+  var days = state.settings.marketDays || 7;
+  var items = buildMarketItems();
+  var doneCount = items.filter(function(it) { return !!state.marketChecks[it.key]; }).length;
+  var pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+
+  var catsOrder = ['بروتينات وألبان', 'خضار وفاكهة', 'نشويات', 'مكسرات وعطارة ومكملات أكل', 'إضافات يدوية'];
+  var grouped = {};
+  items.forEach(function(it) {
+    if (!grouped[it.cat]) grouped[it.cat] = [];
+    grouped[it.cat].push(it);
+  });
+
+  var html = '<div class="card">';
+  html += '  <div class="card-title"><span>🛒 قائمة السوق التلقائية</span><span class="pill pill-green">' + doneCount + ' / ' + items.length + '</span></div>';
+  html += '  <div class="seg-group">';
+  [1, 3, 7].forEach(function(d) {
+    var lbl = d === 1 ? 'يوم واحد' : d === 3 ? '3 أيام' : 'أسبوع (7 أيام)';
+    html += '<button class="seg-btn ' + (days === d ? 'active' : '') + '" onclick="setMarketDays(' + d + ')">' + lbl + '</button>';
+  });
+  html += '  </div>';
+  html += '  <div class="switch-row"><span>أوزان الجدول مطبوخة (احسب وزن الشراء نيء)</span><input type="checkbox" class="toggle-input" ' + (state.settings.weightsAreCooked ? 'checked' : '') + ' onchange="toggleCookedBasis(this.checked)"></div>';
+  html += '  <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:' + pct + '%"></div></div>';
+  html += '  <div class="btn-row">';
+  html += '    <button class="btn btn-primary" onclick="copyMarketWhatsapp()">📋 نسخ للواتساب</button>';
+  html += '    <button class="btn btn-outline" onclick="resetMarketChecks()">↺ تصفير العلامات</button>';
+  html += '  </div>';
+  html += '</div>';
+
+  catsOrder.forEach(function(cat) {
+    var arr = grouped[cat];
+    if (!arr || !arr.length) return;
+    html += '<div class="card">';
+    html += '  <div class="card-title"><span>' + esc(cat) + '</span><span class="pill pill-teal">' + arr.length + '</span></div>';
+    arr.forEach(function(it) {
+      var chk = !!state.marketChecks[it.key];
+      html += '<div class="item-row ' + (chk ? 'checked' : '') + '">';
+      html += '  <button class="chk-box" onclick="toggleMarketItem(\'' + esc(it.key) + '\')">' + (chk ? '✓' : '') + '</button>';
+      html += '  <div class="item-info"><div class="item-name">' + esc(it.name) + '</div><div class="item-meta"><span class="pill pill-gold">' + esc(it.qtyText) + '</span></div></div>';
+      if (it.customId) {
+        html += '  <button class="del-icon-btn" onclick="delCustomMarket(\'' + it.customId + '\')">✕</button>';
+      }
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+
+  html += '<div class="card">';
+  html += '  <div class="card-title"><span>➕ إضافة صنف يدوي للسوق</span></div>';
+  html += '  <div class="grid-2">';
+  html += '    <div class="field"><label>الصنف</label><input id="cmName" type="text" placeholder="مثال: زيت زيتون / توابل"></div>';
+  html += '    <div class="field"><label>الكمية</label><input id="cmQty" type="text" placeholder="مثال: 1 زجاجة"></div>';
+  html += '  </div>';
+  html += '  <button class="btn btn-primary btn-block" onclick="addCustomMarketItem()">إضافة للقائمة</button>';
+  html += '</div>';
+
+  document.getElementById('tab-market').innerHTML = html;
+}
+
+/* ==================== TAB 3: WEEKLY REPORTS ==================== */
+function getWeekDates(offsetWeeks) {
+  var now = new Date();
+  var day = now.getDay();
+  var diffToSat = (day === 6) ? 0 : -(day + 1);
+  var start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToSat + (offsetWeeks * 7));
+  var arr = [];
+  for (var i = 0; i < 7; i++) {
+    var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    arr.push(formatDateKey(d));
+  }
+  return arr;
+}
+
+window.shiftReportWeek = function(delta) {
+  reportWeekOffset += delta;
+  renderReports();
+};
+
+window.loadDemoWeek = function() {
+  var dates = getWeekDates(reportWeekOffset);
+  var keys = getDayChecklistKeys();
+  var ratios = [0.95, 0.86, 1.0, 0.72, 0.9, 0.82, 0.95];
+  dates.forEach(function(dk, idx) {
+    if (!state.logs[dk] || !Object.keys(state.logs[dk]).length) {
+      var map = {};
+      var count = Math.round(keys.length * ratios[idx]);
+      for (var i = 0; i < count; i++) map[keys[i].key] = true;
+      state.logs[dk] = map;
+      if (state.demoDates.indexOf(dk) === -1) state.demoDates.push(dk);
+    }
+  });
+  saveState();
+  renderReports();
+  showToast('تم تحميل أسبوع تجريبي للمعاينة');
+};
+
+window.clearDemoWeek = function() {
+  state.demoDates.forEach(function(dk) { delete state.logs[dk]; });
+  state.demoDates = [];
+  saveState();
+  renderReports();
+  showToast('تم مسح البيانات التجريبية');
+};
+
+function renderReports() {
+  var dates = getWeekDates(reportWeekOffset);
+  var dayStats = dates.map(function(dk) {
+    var d = parseDateKey(dk);
+    return Object.assign({ dateKey: dk, dayName: AR_DAYS[d.getDay()], shortDate: d.getDate() + '/' + (d.getMonth() + 1) }, getDayStats(dk));
+  });
+
+  var sumDone = 0, sumTotal = 0, sumFoodDone = 0, sumFoodTot = 0, sumSuppDone = 0, sumSuppTot = 0;
+  var bestStreak = 0, curStreak = 0;
+  dayStats.forEach(function(s) {
+    sumDone += s.done; sumTotal += s.total;
+    sumFoodDone += s.doneFood; sumFoodTot += s.totalFood;
+    sumSuppDone += s.doneSupp; sumSuppTot += s.totalSupp;
+    if (s.pct >= 70) { curStreak++; if (curStreak > bestStreak) bestStreak = curStreak; }
+    else curStreak = 0;
+  });
+  var avgPct = sumTotal ? Math.round((sumDone / sumTotal) * 100) : 0;
+
+  var svgW = 350, svgH = 155, barW = 28, gap = 18, baseY = 128;
+  var bars = '';
+  dayStats.forEach(function(s, i) {
+    var x = 18 + i * (barW + gap);
+    var h = Math.max(4, Math.round((s.pct / 100) * 96));
+    var y = baseY - h;
+    var fill = s.pct >= 80 ? '#16a34a' : s.pct >= 50 ? '#d4af37' : '#94a3b8';
+    bars += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + h + '" rx="6" fill="' + fill + '"/>';
+    bars += '<text x="' + (x + barW / 2) + '" y="' + (y - 5) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">' + s.pct + '%</text>';
+    bars += '<text x="' + (x + barW / 2) + '" y="146" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748b">' + esc(s.dayName.slice(0, 6)) + '</text>';
+  });
+  var svgChart = '<svg viewBox="0 0 ' + svgW + ' ' + svgH + '" style="width:100%;height:auto;display:block;">' +
+    '<line x1="10" y1="' + baseY + '" x2="' + (svgW - 10) + '" y2="' + baseY + '" stroke="#e2e8f0" stroke-width="1.5"/>' +
+    bars + '</svg>';
+
+  var html = '<div class="card">';
+  html += '  <div class="date-bar">';
+  html += '    <button class="date-nav-btn" onclick="shiftReportWeek(-1)">‹</button>';
+  html += '    <div class="date-label"><strong>تقرير الأسبوع (' + dates[0].slice(5) + ' → ' + dates[6].slice(5) + ')</strong><span>السبت إلى الجمعة</span></div>';
+  html += '    <button class="date-nav-btn" onclick="shiftReportWeek(1)">›</button>';
+  html += '  </div>';
+  html += '  <div class="btn-row">';
+  html += '    <button class="btn btn-outline" onclick="loadDemoWeek()">📊 معاينة بأسبوع تجريبي</button>';
+  if (state.demoDates.length) {
+    html += '  <button class="btn btn-danger" onclick="clearDemoWeek()">مسح التجربة</button>';
+  }
+  html += '  </div>';
+  html += '</div>';
+
+  html += '<div class="kpi-grid">';
+  html += '  <div class="kpi-card"><div class="k-lbl">الالتزام الأسبوعي</div><div class="k-val">' + avgPct + '%</div><div class="k-sub">' + sumDone + ' من ' + sumTotal + ' بند</div></div>';
+  html += '  <div class="kpi-card"><div class="k-lbl">التزام الوجبات</div><div class="k-val">' + (sumFoodTot ? Math.round((sumFoodDone / sumFoodTot) * 100) : 0) + '%</div><div class="k-sub">' + sumFoodDone + ' / ' + sumFoodTot + '</div></div>';
+  html += '  <div class="kpi-card"><div class="k-lbl">التزام المكملات</div><div class="k-val">' + (sumSuppTot ? Math.round((sumSuppDone / sumSuppTot) * 100) : 0) + '%</div><div class="k-sub">' + sumSuppDone + ' / ' + sumSuppTot + '</div></div>';
+  html += '  <div class="kpi-card"><div class="k-lbl">أيام التزام ≥ 70%</div><div class="k-val">' + bestStreak + ' يوم</div><div class="k-sub">أطول سلسلة متتالية</div></div>';
+  html += '</div>';
+
+  html += '<div class="card"><div class="card-title"><span>📈 الرسم البياني للأسبوع</span></div>' + svgChart + '</div>';
+
+  html += '<div class="card"><div class="card-title"><span>📋 تفاصيل كل يوم</span></div><div class="tbl-wrap"><table class="clean-tbl"><thead><tr><th>اليوم</th><th>الأكل</th><th>المكملات</th><th>النسبة</th></tr></thead><tbody>';
+  dayStats.forEach(function(s) {
+    var badge = s.pct >= 80 ? 'pill-green' : s.pct >= 50 ? 'pill-amber' : 'pill-teal';
+    html += '<tr><td><b>' + esc(s.dayName) + '</b> <span style="color:var(--muted);font-size:11px;">' + s.shortDate + '</span></td>' +
+      '<td>' + s.doneFood + '/' + s.totalFood + '</td>' +
+      '<td>' + s.doneSupp + '/' + s.totalSupp + '</td>' +
+      '<td><span class="pill ' + badge + '">' + s.pct + '%</span></td></tr>';
+  });
+  html += '</tbody></table></div></div>';
+
+  document.getElementById('tab-reports').innerHTML = html;
+}
+
+/* ==================== TAB 4: INBODY ==================== */
+var pendingInbodyPhoto = null;
+window.handleInbodyPhoto = function(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      var maxW = 1100;
+      var scale = img.width > maxW ? (maxW / img.width) : 1;
+      var c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      pendingInbodyPhoto = c.toDataURL('image/jpeg', 0.76);
+      var prev = document.getElementById('ibPhotoPreview');
+      if (prev) { prev.src = pendingInbodyPhoto; prev.style.display = 'block'; }
+      showToast('تم تجهيز وضغط صورة الإنبودي ✓');
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+window.openAddInbodyModal = function() {
+  pendingInbodyPhoto = null;
+  var html = '<div class="modal-head"><h3>➕ تسجيل قياس إنبودي جديد</h3><button class="close-x" onclick="closeModal()">×</button></div>' +
+    '<div class="field"><label>تاريخ القياس</label><input id="ibDate" type="date" value="' + formatDateKey(new Date()) + '"></div>' +
+    '<div class="grid-2">' +
+    '  <div class="field"><label>الوزن (كجم)</label><input id="ibWeight" type="number" step="0.1" placeholder="مثال: 82.5"></div>' +
+    '  <div class="field"><label>الكتلة العضلية SMM (كجم)</label><input id="ibMuscle" type="number" step="0.1" placeholder="مثال: 38.2"></div>' +
+    '</div>' +
+    '<div class="grid-2">' +
+    '  <div class="field"><label>نسبة الدهون (%)</label><input id="ibFatPct" type="number" step="0.1" placeholder="مثال: 18.5"></div>' +
+    '  <div class="field"><label>كتلة الدهون (كجم)</label><input id="ibFatMass" type="number" step="0.1" placeholder="مثال: 15.2"></div>' +
+    '</div>' +
+    '<div class="grid-2">' +
+    '  <div class="field"><label>الدهون الحشوية (مستوى)</label><input id="ibVisceral" type="number" step="1" placeholder="مثال: 7"></div>' +
+    '  <div class="field"><label>المياه بالجسم (لتر)</label><input id="ibWater" type="number" step="0.1" placeholder="مثال: 48.0"></div>' +
+    '</div>' +
+    '<div class="field"><label>رفع صورة ورقة الإنبودي (تحفظ على جهازك وعلى جوجل عند الربط)</label><input type="file" accept="image/*" onchange="handleInbodyPhoto(this)"><img id="ibPhotoPreview" class="inbody-thumb" style="display:none;"></div>' +
+    '<div class="field"><label>ملاحظات</label><input id="ibNotes" type="text" placeholder="مثال: بداية الشهر الأول / قبل الفطار"></div>' +
+    '<button class="btn btn-primary btn-block" onclick="saveInbodyEntry()">حفظ القياس</button>';
+  openModal(html);
+};
+
+window.saveInbodyEntry = function() {
+  var date = document.getElementById('ibDate').value || formatDateKey(new Date());
+  var weight = Number(document.getElementById('ibWeight').value) || 0;
+  var muscle = Number(document.getElementById('ibMuscle').value) || 0;
+  var fatPct = Number(document.getElementById('ibFatPct').value) || 0;
+  var fatMass = Number(document.getElementById('ibFatMass').value) || (weight && fatPct ? round1(weight * fatPct / 100) : 0);
+  var visceral = Number(document.getElementById('ibVisceral').value) || 0;
+  var water = Number(document.getElementById('ibWater').value) || 0;
+  var notes = document.getElementById('ibNotes').value.trim();
+  if (!weight && !muscle && !fatPct && !pendingInbodyPhoto) {
+    showToast('ادخل رقم واحد على الأقل أو ارفع الصورة');
+    return;
+  }
+  var id = 'ib_' + Date.now();
+  var hadPhoto = !!pendingInbodyPhoto;
+  var entry = { id: id, date: date, weight: weight, muscle: muscle, fatPct: fatPct, fatMass: fatMass, visceral: visceral, water: water, notes: notes, hasPhoto: hadPhoto };
+  state.inbody.push(entry);
+  state.inbody.sort(function(a, b) { return a.date.localeCompare(b.date); });
+
+  var done = function() {
+    pendingInbodyPhoto = null;
+    saveState({ withPhotos: hadPhoto });
+    closeModal();
+    renderInBody();
+    showToast('تم حفظ قياس الإنبودي ✓');
+  };
+  if (pendingInbodyPhoto) savePhoto(id, pendingInbodyPhoto).then(done);
+  else done();
+};
+
+window.deleteInbody = function(id) {
+  if (!confirm('حذف قياس الإنبودي ده؟')) return;
+  state.inbody = state.inbody.filter(function(x) { return x.id !== id; });
+  deletePhoto(id).then(function() {
+    saveState({ withPhotos: true });
+    renderInBody();
+    showToast('تم الحذف');
+  });
+};
+
+window.viewInbodyPhoto = function(id, title) {
+  getPhoto(id).then(function(url) {
+    if (!url) { showToast('لا توجد صورة محفوظة لهذا القياس'); return; }
+    openModal('<div class="modal-head"><h3>📷 ' + esc(title) + '</h3><button class="close-x" onclick="closeModal()">×</button></div>' +
+      '<img src="' + url + '" style="width:100%;border-radius:12px;display:block;">');
+  });
+};
+
+function deltaHtml(diff, higherIsBetter, unit) {
+  var d = round1(diff);
+  if (d === 0) return '<span class="delta-flat">0 ' + unit + '</span>';
+  var good = higherIsBetter ? d > 0 : d < 0;
+  var sign = d > 0 ? '+' : '';
+  return '<span class="' + (good ? 'delta-good' : 'delta-bad') + '">' + sign + d + ' ' + unit + '</span>';
+}
+
+function renderInBody() {
+  var list = state.inbody.slice().sort(function(a, b) { return a.date.localeCompare(b.date); });
+  var html = '<div class="card">';
+  html += '  <div class="card-title"><span>📊 سجل الإنبودي والمقارنة الشهرية</span><span class="pill pill-teal">' + list.length + ' قياس</span></div>';
+  html += '  <button class="btn btn-primary btn-block" onclick="openAddInbodyModal()">➕ رفع قياس إنبودي جديد (بالصورة والأرقام)</button>';
+  html += '</div>';
+
+  if (list.length >= 2) {
+    var first = list[0];
+    var last = list[list.length - 1];
+    html += '<div class="card">';
+    html += '  <div class="card-title"><span>🔄 مقارنة التطور</span><span class="pill pill-gold">' + first.date + ' ← ' + last.date + '</span></div>';
+    html += '  <div class="tbl-wrap"><table class="clean-tbl"><thead><tr><th>المؤشر</th><th>الأول</th><th>الأحدث</th><th>الفرق</th></tr></thead><tbody>';
+    html += '    <tr><td>الوزن</td><td>' + first.weight + ' كجم</td><td>' + last.weight + ' كجم</td><td>' + deltaHtml(last.weight - first.weight, true, 'كجم') + '</td></tr>';
+    html += '    <tr><td>الكتلة العضلية</td><td>' + first.muscle + ' كجم</td><td>' + last.muscle + ' كجم</td><td>' + deltaHtml(last.muscle - first.muscle, true, 'كجم') + '</td></tr>';
+    html += '    <tr><td>نسبة الدهون</td><td>' + first.fatPct + '%</td><td>' + last.fatPct + '%</td><td>' + deltaHtml(last.fatPct - first.fatPct, false, '%') + '</td></tr>';
+    html += '    <tr><td>كتلة الدهون</td><td>' + first.fatMass + ' كجم</td><td>' + last.fatMass + ' كجم</td><td>' + deltaHtml(last.fatMass - first.fatMass, false, 'كجم') + '</td></tr>';
+    html += '  </tbody></table></div>';
+
+    var w = 340, h = 120, pad = 24;
+    var maxM = Math.max.apply(null, list.map(function(x) { return x.muscle || 1; }));
+    var minM = Math.min.apply(null, list.map(function(x) { return x.muscle || 0; }));
+    if (maxM === minM) { maxM += 2; minM = Math.max(0, minM - 2); }
+    var pts = list.map(function(x, i) {
+      var px = pad + (i * (w - pad * 2) / Math.max(1, list.length - 1));
+      var py = (h - pad) - (((x.muscle - minM) / (maxM - minM)) * (h - pad * 2));
+      return { x: Math.round(px), y: Math.round(py), val: x.muscle, d: x.date.slice(5) };
+    });
+    var poly = pts.map(function(p) { return p.x + ',' + p.y; }).join(' ');
+    var dots = pts.map(function(p) {
+      return '<circle cx="' + p.x + '" cy="' + p.y + '" r="4.5" fill="#0f5257"/><text x="' + p.x + '" y="' + (p.y - 8) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f5257">' + p.val + '</text><text x="' + p.x + '" y="' + (h - 5) + '" text-anchor="middle" font-size="9" fill="#64748b">' + p.d + '</text>';
+    }).join('');
+    html += '<div style="margin-top:10px;font-size:11.5px;font-weight:800;color:var(--primary-dark);">منحنى الكتلة العضلية (كجم)</div>';
+    html += '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;display:block;"><polyline fill="none" stroke="#0f5257" stroke-width="2.5" points="' + poly + '"/>' + dots + '</svg>';
+    html += '</div>';
+  }
+
+  if (!list.length) {
+    html += '<div class="card empty-state">لسه مفيش قياسات إنبودي محفوظة.<br>ارفع أول قياس النهارده، وبعد شهر ارفع التاني وهيعملك المقارنة والفرق تلقائياً!</div>';
+  } else {
+    list.slice().reverse().forEach(function(item) {
+      html += '<div class="card">';
+      html += '  <div class="card-title"><span>📅 ' + esc(item.date) + '</span><div>';
+      if (item.hasPhoto) html += '<button class="swap-btn" style="margin-left:5px;" onclick="viewInbodyPhoto(\'' + item.id + '\',\'إنبودي ' + esc(item.date) + '\')">📷 عرض الصورة</button>';
+      html += '    <button class="del-icon-btn" onclick="deleteInbody(\'' + item.id + '\')">حذف</button>';
+      html += '  </div></div>';
+      html += '  <div class="macro-grid">';
+      html += '    <div class="macro-box"><strong>' + item.weight + '</strong><span>وزن (كجم)</span></div>';
+      html += '    <div class="macro-box"><strong>' + item.muscle + '</strong><span>عضلات (كجم)</span></div>';
+      html += '    <div class="macro-box"><strong>' + item.fatPct + '%</strong><span>دهون %</span></div>';
+      html += '    <div class="macro-box"><strong>' + (item.visceral || '—') + '</strong><span>دهون حشوية</span></div>';
+      html += '  </div>';
+      if (item.notes) html += '<div style="margin-top:8px;font-size:12px;color:var(--muted);">📝 ' + esc(item.notes) + '</div>';
+      html += '</div>';
+    });
+  }
+
+  document.getElementById('tab-inbody').innerHTML = html;
+}
+
+/* ==================== TAB 5: SUPPLEMENTS & BUDGET ==================== */
+window.toggleChefaaDiscount = function(checked) {
+  state.settings.chefaaDiscount = checked;
+  saveState();
+  renderSupps();
+};
+window.cycleSuppStatus = function(id) {
+  var s = state.supplements.find(function(x) { return x.id === id; });
+  if (!s) return;
+  var order = ['buy', 'owned', 'pending'];
+  s.status = order[(order.indexOf(s.status) + 1) % order.length];
+  saveState();
+  renderSupps();
+};
+window.deleteSupp = function(id) {
+  if (!confirm('حذف المكمل من الميزانية والجدول اليومي؟')) return;
+  state.supplements = state.supplements.filter(function(x) { return x.id !== id; });
+  saveState();
+  renderSupps();
+  showToast('تم حذف المكمل');
+};
+
+window.openSuppModal = function(suppId, preselectSlot) {
+  var s = suppId ? state.supplements.find(function(x) { return x.id === suppId; }) : null;
+  var selectedSlots = s ? (s.slots || []) : (preselectSlot ? [preselectSlot] : []);
+
+  var slotChecks = SLOTS_META.map(function(sl) {
+    var chk = selectedSlots.indexOf(sl.id) !== -1 ? ' checked' : '';
+    return '<label class="chip-chk"><input type="checkbox" class="supSlotChk" value="' + sl.id + '"' + chk + '><span>' + esc(sl.title) + '</span></label>';
+  }).join('');
+
+  var html = '<div class="modal-head"><h3>' + (s ? '✏️ تعديل مكمل' : '➕ إضافة مكمل جديد') + '</h3><button class="close-x" onclick="closeModal()">×</button></div>' +
+    '<div class="field"><label>اسم المكمل</label><input id="spName" type="text" value="' + esc(s ? s.name : '') + '" placeholder="مثال: كرياتين مونوهيدرات"></div>' +
+    '<div class="grid-2">' +
+    '  <div class="field"><label>السعر (جنيه)</label><input id="spPrice" type="number" value="' + (s ? s.price : 0) + '"></div>' +
+    '  <div class="field"><label>الحالة</label><select id="spStatus">' +
+    '    <option value="buy"' + (s && s.status === 'buy' ? ' selected' : '') + '>مطلوب شراء</option>' +
+    '    <option value="owned"' + (s && s.status === 'owned' ? ' selected' : '') + '>عندي بالفعل</option>' +
+    '    <option value="pending"' + (s && s.status === 'pending' ? ' selected' : '') + '>قيد التسعير</option>' +
+    '  </select></div>' +
+    '</div>' +
+    '<div class="grid-2">' +
+    '  <div class="field"><label>الجرعة / العبوة</label><input id="spDose" type="text" value="' + esc(s ? s.dose : '') + '" placeholder="مثال: 5 جم / 30 قرص"></div>' +
+    '  <div class="field"><label>ملاحظة التوقيت</label><input id="spTiming" type="text" value="' + esc(s ? s.timing : '') + '" placeholder="قبل / وسط / بعد الأكل"></div>' +
+    '</div>' +
+    '<div class="field"><label>يظهر في أي توقيت في الجدول اليومي؟</label><div class="chip-checks">' + slotChecks + '</div></div>' +
+    '<button class="btn btn-primary btn-block" onclick="saveSuppModal(\'' + (s ? s.id : '') + '\')">✓ حفظ المكمل</button>';
+  openModal(html);
+};
+
+window.saveSuppModal = function(suppId) {
+  var name = document.getElementById('spName').value.trim();
+  if (!name) { showToast('اكتب اسم المكمل'); return; }
+  var price = Number(document.getElementById('spPrice').value) || 0;
+  var status = document.getElementById('spStatus').value;
+  var dose = document.getElementById('spDose').value.trim();
+  var timing = document.getElementById('spTiming').value.trim();
+  var chks = document.querySelectorAll('.supSlotChk:checked');
+  var slots = [];
+  for (var i = 0; i < chks.length; i++) slots.push(chks[i].value);
+
+  if (suppId) {
+    var s = state.supplements.find(function(x) { return x.id === suppId; });
+    if (s) { s.name = name; s.price = price; s.status = status; s.dose = dose; s.timing = timing; s.slots = slots; }
+  } else {
+    state.supplements.push({ id: 'sup_' + Date.now(), name: name, price: price, status: status, dose: dose, timing: timing, slots: slots });
+  }
+  saveState();
+  closeModal();
+  renderActiveTab();
+  showToast('تم حفظ المكمل ومزامنته مع الجدول اليومي ✓');
+};
+
+function renderSupps() {
+  var buyTotal = 0, allPriced = 0;
+  state.supplements.forEach(function(s) {
+    var pr = Number(s.price) || 0;
+    allPriced += pr;
+    if (s.status === 'buy') buyTotal += pr;
+  });
+  var disc = !!state.settings.chefaaDiscount;
+  var netTotal = disc ? Math.round(buyTotal * 0.85) : buyTotal;
+  var saved = buyTotal - netTotal;
+
+  var html = '<div class="card">';
+  html += '  <div class="card-title"><span>💊 ميزانية المكملات</span><span class="pill pill-gold">' + state.supplements.length + ' أصناف</span></div>';
+  html += '  <div class="kpi-grid" style="margin-bottom:8px;">';
+  html += '    <div class="kpi-card" style="box-shadow:none;"><div class="k-lbl">إجمالي الشراء قبل الخصم</div><div class="k-val">' + buyTotal.toLocaleString('en-US') + ' ج</div><div class="k-sub">إجمالي كل المسعّر: ' + allPriced.toLocaleString('en-US') + ' ج</div></div>';
+  html += '    <div class="kpi-card" style="box-shadow:none;background:var(--primary-light);"><div class="k-lbl">' + (disc ? 'الصافي بعد خصم 15%' : 'الإجمالي الصافي') + '</div><div class="k-val">' + netTotal.toLocaleString('en-US') + ' ج</div><div class="k-sub">' + (disc ? 'توفير ~' + saved + ' ج' : 'بدون خصم') + '</div></div>';
+  html += '  </div>';
+  html += '  <div class="switch-row"><span>تقدير خصم شفاء «سوبر توفير» (15%)</span><input type="checkbox" class="toggle-input" ' + (disc ? 'checked' : '') + ' onchange="toggleChefaaDiscount(this.checked)"></div>';
+  html += '  <button class="btn btn-primary btn-block" onclick="openSuppModal(null, null)">➕ إضافة مكمل جديد (وربطه بالجدول اليومي)</button>';
+  html += '</div>';
+
+  var statusMap = {
+    buy: { label: 'مطلوب شراء', cls: 'pill-amber' },
+    owned: { label: 'عندي بالفعل ✓', cls: 'pill-green' },
+    pending: { label: 'قيد التسعير', cls: 'pill-teal' }
+  };
+
+  html += '<div class="card"><div class="card-title"><span>قائمة المكملات</span><span style="font-size:11px;color:var(--muted);">اضغط الحالة لتغييرها</span></div>';
+  state.supplements.forEach(function(s) {
+    var st = statusMap[s.status] || statusMap.buy;
+    var slotLabels = (s.slots || []).map(function(sid) {
+      var m = SLOTS_META.find(function(x) { return x.id === sid; });
+      return m ? m.title : sid;
+    }).join('، ');
+    html += '<div class="item-row">';
+    html += '  <div class="item-info">';
+    html += '    <div class="item-name">' + esc(s.name) + '</div>';
+    html += '    <div class="item-meta">';
+    html += '      <button class="pill ' + st.cls + '" onclick="cycleSuppStatus(\'' + s.id + '\')">' + st.label + '</button>';
+    html += '      <span class="pill pill-gold">' + (s.price > 0 ? s.price + ' ج' : 'بدون سعر') + '</span>';
+    if (s.dose) html += '<span>' + esc(s.dose) + '</span>';
+    html += '    </div>';
+    if (slotLabels) html += '<div style="font-size:11px;color:var(--primary);margin-top:3px;">⏰ ' + esc(slotLabels) + '</div>';
+    html += '  </div>';
+    html += '  <div style="display:flex;gap:5px;flex-shrink:0;">';
+    html += '    <button class="swap-btn" onclick="openSuppModal(\'' + s.id + '\',null)">تعديل</button>';
+    html += '    <button class="del-icon-btn" onclick="deleteSupp(\'' + s.id + '\')">✕</button>';
+    html += '  </div>';
+    html += '</div>';
+  });
+  html += '</div>';
+
+  document.getElementById('tab-supps').innerHTML = html;
+}
+
+/* ==================== GOOGLE SYNC & BACKUP MODAL ==================== */
+function readCloudInputs() {
+  var u = document.getElementById('clUrl');
+  var p = document.getElementById('clPin');
+  var a = document.getElementById('clAuto');
+  if (u) cloudCfg.url = u.value.trim();
+  if (p) cloudCfg.pin = p.value.trim();
+  if (a) cloudCfg.autoSync = a.checked;
+  saveCloudCfg();
+}
+
+window.openBackupModal = function() {
+  var isConnected = !!(cloudCfg.url && cloudCfg.pin);
+  var statusPill = isConnected
+    ? '<span class="pill pill-green">مربوط' + (cloudCfg.email ? ': ' + esc(cloudCfg.email) : '') + '</span>'
+    : '<span class="pill pill-amber">غير مربوط بعد (تخزين محلي فقط)</span>';
+
+  var html = '<div class="modal-head"><h3>☁ المزامنة مع حساب جوجل (Gmail & Drive)</h3><button class="close-x" onclick="closeModal()">×</button></div>';
+  html += '<div class="cloud-box">';
+  html += '  <div class="cloud-status-row">' + statusPill + '<span style="color:var(--muted);">آخر مزامنة: ' + esc(formatSyncTime(cloudCfg.lastSync)) + '</span></div>';
+  html += '  <div class="field"><label>رابط Google Apps Script (Web App URL)</label><input id="clUrl" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" value="' + esc(cloudCfg.url) + '"></div>';
+  html += '  <div class="field"><label>كود الحماية السري (SECRET_PIN)</label><input id="clPin" type="password" dir="ltr" placeholder="مثال: 2026" value="' + esc(cloudCfg.pin) + '"></div>';
+  html += '  <div class="switch-row" style="background:#fff;"><span>مزامنة تلقائية فورية مع كل تعديل</span><input id="clAuto" type="checkbox" class="toggle-input" ' + (cloudCfg.autoSync ? 'checked' : '') + ' onchange="toggleCloudAuto(this.checked)"></div>';
+  html += '  <div id="cloudMsg" style="font-size:12px;margin-bottom:8px;font-weight:700;color:var(--primary-dark);"></div>';
+  html += '  <div class="btn-row" style="margin-bottom:8px;">';
+  html += '    <button class="btn btn-primary" onclick="testAndSaveCloud()">🔗 حفظ واختبار الربط</button>';
+  html += '    <button class="btn btn-green" onclick="pushCloudNow()">⬆ رفع وحفظ الآن</button>';
+  html += '  </div>';
+  html += '  <div class="btn-row">';
+  html += '    <button class="btn btn-outline" onclick="pullCloudNow()">⬇ استرجاع من جوجل</button>';
+  html += '    <button class="btn btn-gold" onclick="emailCloudBackup()">📧 إرسال نسخة لـ Gmail</button>';
+  html += '  </div>';
+  html += '</div>';
+
+  html += '<div class="divider-lbl">نسخ احتياطي يدوي على الجهاز (JSON)</div>';
+  html += '<div class="btn-row" style="margin-bottom:10px;">';
+  html += '  <button class="btn btn-outline" onclick="exportBackup()">⬇ تصدير ملف JSON</button>';
+  html += '  <label class="btn btn-outline" style="cursor:pointer;">⬆ استيراد ملف JSON<input type="file" accept=".json,application/json" style="display:none;" onchange="importBackup(this)"></label>';
+  html += '</div>';
+  html += '<button class="btn btn-danger btn-block" onclick="resetAllData()">⚠️ إعادة ضبط التطبيق للوضع الافتراضي</button>';
+  openModal(html);
+};
+
+function setCloudMsg(txt, isErr) {
+  var el = document.getElementById('cloudMsg');
+  if (el) {
+    el.style.color = isErr ? 'var(--red)' : 'var(--green)';
+    el.textContent = txt;
+  }
+}
+
+window.toggleCloudAuto = function(checked) {
+  cloudCfg.autoSync = checked;
+  saveCloudCfg();
+};
+
+window.testAndSaveCloud = function() {
+  readCloudInputs();
+  setCloudMsg('جاري اختبار الاتصال بحساب جوجل...', false);
+  setSyncDot('syncing');
+  cloudRequest({ action: 'ping' }).then(function(res) {
+    cloudCfg.email = res.email || '';
+    saveCloudCfg();
+    setSyncDot('synced');
+    var info = '✓ تم الربط بنجاح بحساب: ' + (res.email || 'Google Drive');
+    if (res.hasCloudData) info += ' (توجد نسخة محفوظة جاهزة للاسترجاع)';
+    else info += ' — اضغط «رفع وحفظ الآن» لرفع أول نسخة';
+    setCloudMsg(info, false);
+    showToast('تم الربط بحساب جوجل بنجاح ✓');
+  }).catch(function(err) {
+    setSyncDot('error');
+    setCloudMsg('✕ ' + err.message, true);
+  });
+};
+
+window.pushCloudNow = function() {
+  readCloudInputs();
+  setCloudMsg('جاري رفع البيانات وصور الإنبودي إلى Google Drive...', false);
+  setSyncDot('syncing');
+  collectAllPhotos().then(function(photos) {
+    return cloudRequest({ action: 'save', state: state, photos: photos });
+  }).then(function(res) {
+    pendingCloudPush = false;
+    cloudCfg.lastSync = res.savedAt || new Date().toISOString();
+    if (res.email) cloudCfg.email = res.email;
+    saveCloudCfg();
+    setSyncDot('synced');
+    setCloudMsg('✓ تم حفظ كل البيانات والصور على Google Drive بنجاح', false);
+    showToast('تمت المزامنة مع جوجل بنجاح ✓');
+  }).catch(function(err) {
+    pendingCloudPush = true;
+    setSyncDot('error');
+    setCloudMsg('✕ ' + err.message, true);
+  });
+};
+
+window.pullCloudNow = function() {
+  readCloudInputs();
+  if (!confirm('سيتم استرجاع النسخة المحفوظة على جوجل واستبدال بيانات هذا الجهاز. متأكد؟')) return;
+  setCloudMsg('جاري تحميل بياناتك وصورك من Google Drive...', false);
+  setSyncDot('syncing');
+  cloudRequest({ action: 'load' }).then(function(res) {
+    state = res.state;
+    saveState({ skipCloud: true });
+    var jobs = [];
+    if (res.photos) {
+      Object.keys(res.photos).forEach(function(id) { jobs.push(savePhoto(id, res.photos[id])); });
+    }
+    return Promise.all(jobs).then(function() { return res; });
+  }).then(function(res) {
+    pendingCloudPush = false;
+    cloudCfg.lastSync = new Date().toISOString();
+    if (res.email) cloudCfg.email = res.email;
+    saveCloudCfg();
+    setSyncDot('synced');
+    closeModal();
+    renderActiveTab();
+    showToast('تم استرجاع كل بياناتك من جوجل بنجاح ✓');
+  }).catch(function(err) {
+    setSyncDot('error');
+    setCloudMsg('✕ ' + err.message, true);
+  });
+};
+
+window.emailCloudBackup = function() {
+  readCloudInputs();
+  setCloudMsg('جاري إرسال نسخة احتياطية إلى بريدك Gmail...', false);
+  setSyncDot('syncing');
+  collectAllPhotos().then(function(photos) {
+    return cloudRequest({ action: 'email_backup', state: state, photos: photos });
+  }).then(function(res) {
+    pendingCloudPush = false;
+    cloudCfg.lastSync = res.savedAt || new Date().toISOString();
+    if (res.email) cloudCfg.email = res.email;
+    saveCloudCfg();
+    setSyncDot('synced');
+    setCloudMsg('✓ تم إرسال النسخة الاحتياطية إلى ' + (res.email || 'بريدك Gmail'), false);
+    showToast('وصلت النسخة على إيميلك Gmail ✓');
+  }).catch(function(err) {
+    setSyncDot('error');
+    setCloudMsg('✕ ' + err.message, true);
+  });
+};
+
+window.exportBackup = function() {
+  collectAllPhotos().then(function(photos) {
+    var payload = { app: 'BIG JO', exportedAt: new Date().toISOString(), state: state, photos: photos };
+    var fname = 'BIG_JO_Backup_' + formatDateKey(new Date()) + '.json';
+    var jsonStr = JSON.stringify(payload, null, 2);
+    if (window.AndroidBridge && window.AndroidBridge.saveJsonBackup) {
+      window.AndroidBridge.saveJsonBackup(fname, jsonStr);
+      return;
+    }
+    var blob = new Blob([jsonStr], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fname;
+    a.click();
+    showToast('تم تحميل النسخة الاحتياطية ✓');
+  });
+};
+
+window.importBackup = function(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var parsed = JSON.parse(e.target.result);
+      if (!parsed.state) throw new Error('Invalid');
+      state = parsed.state;
+      var pJobs = [];
+      if (parsed.photos) {
+        Object.keys(parsed.photos).forEach(function(id) { pJobs.push(savePhoto(id, parsed.photos[id])); });
+      }
+      Promise.all(pJobs).then(function() {
+        saveState({ withPhotos: true });
+        closeModal();
+        renderActiveTab();
+        showToast('تم استيراد بيانات BIG JO بنجاح ✓');
+      });
+    } catch (err) {
+      showToast('ملف النسخة الاحتياطية غير صالح');
+    }
+  };
+  reader.readAsText(file);
+};
+
+window.resetAllData = function() {
+  if (!confirm('متأكد إنك عايز تمسح بيانات هذا الجهاز وترجع للخطة الافتراضية؟')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = getDefaultState();
+  saveState({ skipCloud: true });
+  closeModal();
+  renderActiveTab();
+  showToast('تمت إعادة الضبط المحلي');
+};
+
+/* ==================== MODAL UTILS ==================== */
+function openModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+window.closeModal = function() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+};
+
+/* ==================== ANDROID BACK BUTTON ==================== */
+window.handleAndroidBack = function() {
+  var modal = document.getElementById('modalBackdrop');
+  if (modal && modal.classList.contains('open')) {
+    closeModal();
+    return 'handled';
+  }
+  if (activeTab !== 'today') {
+    switchTab('today');
+    return 'handled';
+  }
+  return 'exit';
+};
+
+/* ==================== INITIAL RENDER ==================== */
+updateSyncDot();
+renderToday();
+})();
+</script>
+</body>
+</html>
